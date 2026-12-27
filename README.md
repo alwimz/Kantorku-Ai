@@ -46,24 +46,96 @@
   </tr>
 </table>
 
-### Contoh Hasil Output Lantai 2 (Studio Konten 9:16)
+### Contoh Hasil Output Lantai 1 (Software House)
 
+#### Web App & Dashboard Admin — *SiWarga Tompobulu*
 <table>
   <tr>
-    <td align="center" width="33%">
-      <img src="public/landing/poster-drama-2d.jpg" alt="Drama 2D Motion" width="100%" />
-      <br /><sub>Animasi Drama 2D</sub>
+    <td align="center" width="50%">
+      <img src="public/landing/preview-l1-siwarga-web.jpg" alt="Portal Web SiWarga Tompobulu" width="100%" />
+      <br /><sub><b>Portal Web Publik</b> — Layanan Surat Online &amp; Tracking Resi</sub>
     </td>
-    <td align="center" width="33%">
-      <img src="public/landing/poster-anatomi-3d.jpg" alt="Visual Anatomi 3D" width="100%" />
-      <br /><sub>Visual Edukasi 3D</sub>
-    </td>
-    <td align="center" width="33%">
-      <img src="public/landing/poster-peta-sejarah.jpg" alt="Peta Sejarah Motion" width="100%" />
-      <br /><sub>Motion Peta Sejarah</sub>
+    <td align="center" width="50%">
+      <img src="public/landing/preview-l1-siwarga-admin.jpg" alt="Dashboard Admin SiWarga" width="100%" />
+      <br /><sub><b>Dashboard Admin</b> — Grafik Layanan, Antrean &amp; Pengaduan Warga</sub>
     </td>
   </tr>
 </table>
+
+#### Game 2D — *Explore Nusantara 2D*
+<p align="center">
+  <img src="public/landing/preview-l1-game-nusantara.jpg" alt="Game Explore Nusantara 2D" width="90%" />
+  <br /><sub><b>Platformer 2D (Web / Mobile)</b> — Level 1-1 Lembah Harau Minang lengkap dengan HUD, koin &amp; kontrol sentuh</sub>
+</p>
+
+#### Aplikasi Mobile Muslim — *Ibadahku (Offline)*
+<table>
+  <tr>
+    <td align="center" width="33%">
+      <img src="public/landing/preview-l1-ibadahku-home.jpg" alt="Ibadahku Beranda" width="100%" />
+      <br /><sub><b>Beranda</b> — Jadwal Sholat Offline &amp; Hitung Mundur</sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="public/landing/preview-l1-ibadahku-quran.jpg" alt="Ibadahku Al-Qur'an" width="100%" />
+      <br /><sub><b>Al-Qur'an</b> — 114 Surah · 30 Juz 100% Offline</sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="public/landing/preview-l1-ibadahku-kiblat.jpg" alt="Ibadahku Arah Kiblat" width="100%" />
+      <br /><sub><b>Arah Kiblat</b> — Kompas Ka'bah &amp; Jarak Real-Time</sub>
+    </td>
+  </tr>
+</table>
+
+---
+
+### Contoh Hasil Output Lantai 2 (Studio Konten & Animasi)
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="public/landing/preview-studio-25d.jpg" alt="Animasi 2.5D Komedi Kantor" width="85%" />
+      <br /><sub><b>2.5D Stylized Motion (9:16)</b> — Komedi Kantor 3 Zona Cuaca</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="public/landing/preview-studio-voxel.jpg" alt="Animasi 3D Voxel Blocky" width="85%" />
+      <br /><sub><b>3D Voxel Animation (9:16)</b> — Cerita Komedi Blocky</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" colspan="2">
+      <img src="public/landing/preview-studio-sejarah.jpg" alt="Dokumenter Sejarah 16:9 Majapahit" width="100%" />
+      <br /><sub><b>Dokumenter Sejarah (16:9 Full HD)</b> — Ilustrasi Animasi + Host Avatar</sub>
+    </td>
+  </tr>
+</table>
+
+---
+
+## Apa Saja yang Bisa Dibuat oleh Lantai 1 & Lantai 2?
+
+### Lantai 1 — AI Software House
+Dari 1 brief singkat hingga aplikasi siap uji lengkap dengan test otomatis, screenshot UI, dan audit keamanan:
+- **Website & Portal Publik** (profil, katalog, landing page, portal layanan warga/instansi).
+- **Sistem Web Full-Stack & Dashboard Admin** (Laravel/PHP, REST API, SQLite/MySQL, RBAC, laporan & grafik).
+- **Aplikasi Mobile Cross-Platform** (Flutter / Expo React Native — mis. aplikasi ibadah muslim offline, edukasi, toko, kasir, kurir).
+- **Game 2D Web & Mobile** (platformer, edukasi nusantara, HUD, kontrol sentuh, efek suara).
+- **Otomasi QA & Audit Keamanan** (screenshot responsif Desktop/Tablet/Mobile + pemeriksaan celah OWASP).
+
+### Lantai 2 — AI Studio Konten (**191 Style Preset** / **198** termasuk mode Auto)
+Memproduksi video & desain siap upload (9:16 Shorts/Reels/TikTok maupun 16:9 YouTube) lengkap dengan riset topik, naskah, voiceover TTS, musik/SFX, subtitle, QC frame, dan paket posting:
+
+| Kategori Format | Jumlah Style | Total (+ Auto) |
+|---|---|---|
+| **Video Animasi 2D HTML/SVG Kode** *(Multi-Adegan · Tanpa Kuota Gambar)* | **50** | 51 |
+| **Video Animasi 2D / Motion Graphic** *(Remotion)* | **47** | 48 |
+| **Video Animasi 3D Three.js Kode** *(Multi-Adegan · Tanpa Kuota Gambar)* | **36** | 37 |
+| **Animation Kit Studio** *(3D Chibi, 2.5D, Claymation, Minecraft, Roblox, Voxel, Blueprint, Komik, Manga, Noir, Pixel, Retro OS, Whiteboard, Chalkboard, Paperclip, Cloud, Brush, Ukiyo-e, dll.)* | **22** | 23 |
+| **Video Animasi 3D** *(Remotion + AI Studio)* | **13** | 14 |
+| **Video Studio Produk / UGC Kreator** *(9:16 MP4)* | **10** | 11 |
+| **Gambar / Desain Sosmed & Carousel** *(Siap Upload)* | **10** | 11 |
+| **Video Dokumenter Shorts / Reels / TikTok** *(9:16 · 1–2 Menit)* | **2** | 2 |
+| **Video Dokumenter Panjang YouTube** *(16:9 · ≥ 8 Menit · Arsip + 2.5D)* | **1** | 1 |
+| **TOTAL** | **191 Style** | **198 Pilihan** |
 
 ---
 
