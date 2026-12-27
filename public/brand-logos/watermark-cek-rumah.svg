@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <radialGradient id="wBgNavy" cx="50%" cy="35%" r="68%">
+      <stop offset="0%" stop-color="#1D4380"/>
+      <stop offset="60%" stop-color="#0F2142"/>
+      <stop offset="100%" stop-color="#070E1E"/>
+    </radialGradient>
+    <linearGradient id="wRoof" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#BAE6FD"/>
+      <stop offset="50%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#0284C7"/>
+    </linearGradient>
+    <linearGradient id="wGold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FEF08A"/>
+      <stop offset="48%" stop-color="#FBBF24"/>
+      <stop offset="100%" stop-color="#EA580C"/>
+    </linearGradient>
+  </defs>
+  <circle cx="256" cy="256" r="246" fill="url(#wBgNavy)" stroke="#38BDF8" stroke-width="14"/>
+  <rect x="314" y="138" width="32" height="66" rx="10" fill="url(#wRoof)"/>
+  <path d="M 152 246 L 256 158 L 360 246 L 360 352 Q 360 378 334 378 L 178 378 Q 152 378 152 352 Z"
+        fill="#10254A" stroke="#38BDF8" stroke-opacity="0.55" stroke-width="6"/>
+  <path d="M 110 250 L 256 126 L 402 250"
+        fill="none" stroke="url(#wRoof)" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 196 290 L 244 338 L 352 216"
+        fill="none" stroke="url(#wGold)" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

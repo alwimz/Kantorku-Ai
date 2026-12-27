@@ -1,0 +1,1356 @@
+@import 'tailwindcss' source(none);
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../app/**/*.php';
+@source '../views/**/*.blade.php';
+@source '../js/**/*.js';
+
+@theme {
+    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+        'Segoe UI Symbol', 'Noto Color Emoji';
+
+    /* Refined Executive Sapphire & Mist Blue Palette (Softer & Easier on the Eyes) */
+    --color-blue-50: #f4f8fd;
+    --color-blue-100: #e5effb;
+    --color-blue-200: #c8def7;
+    --color-blue-300: #99c2f0;
+    --color-blue-400: #639ee4;
+    --color-blue-500: #3678d1;
+    --color-blue-600: #245fb5;
+    --color-blue-700: #1b4b94;
+    --color-blue-800: #163c78;
+    --color-blue-900: #122f5e;
+    --color-blue-950: #0c1f3f;
+}
+
+@layer utilities {
+    .no-scrollbar::-webkit-scrollbar {
+        display: none;
+    }
+
+    .no-scrollbar {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+    }
+}
+
+/* Fullscreen & Live Speech Bubble Staging for Kantor 3D */
+#kantor-3d-stage.kantor-stage-fullscreen,
+#kantor-3d-stage:fullscreen,
+#kantor-3d-stage:-webkit-full-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    width: 100vw;
+    height: 100dvh !important;
+    max-width: none;
+    max-height: none;
+    border-radius: 0;
+    border-width: 0;
+    background-color: #ffffff;
+}
+
+#kantor-3d-stage.kantor-stage-fullscreen #kantor-3d-wrapper,
+#kantor-3d-stage:fullscreen #kantor-3d-wrapper,
+#kantor-3d-stage:-webkit-full-screen #kantor-3d-wrapper {
+    flex: 1 1 0%;
+    min-height: 0;
+    height: 100%;
+}
+
+#kantor-3d-stage.kantor-stage-fullscreen .kantor-fs-only,
+#kantor-3d-stage:fullscreen .kantor-fs-only,
+#kantor-3d-stage:-webkit-full-screen .kantor-fs-only {
+    display: inline-flex;
+}
+
+@media (max-width: 639px) {
+    #kantor-3d-stage.kantor-stage-fullscreen:has(#kantor-fs-project-chip) .kantor-fs-hide-mobile,
+    #kantor-3d-stage:fullscreen:has(#kantor-fs-project-chip) .kantor-fs-hide-mobile,
+    #kantor-3d-stage:-webkit-full-screen:has(#kantor-fs-project-chip) .kantor-fs-hide-mobile {
+        display: none;
+    }
+}
+
+/* Fullscreen Live App Iframe Preview inside Project Explorer */
+#preview-embed-wrap.kantor-preview-fullscreen,
+#preview-embed-wrap:fullscreen,
+#preview-embed-wrap:-webkit-full-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 85;
+    width: 100vw;
+    height: 100dvh !important;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    border-radius: 0;
+    border-width: 0;
+    display: flex !important;
+    flex-direction: column;
+    background-color: #f1f5f9;
+    padding: 0.75rem;
+}
+
+html.dark #preview-embed-wrap.kantor-preview-fullscreen,
+html.dark #preview-embed-wrap:fullscreen,
+html.dark #preview-embed-wrap:-webkit-full-screen {
+    background-color: #0b1324 !important;
+}
+
+#preview-embed-wrap.kantor-preview-fullscreen #preview-embed-stage,
+#preview-embed-wrap:fullscreen #preview-embed-stage,
+#preview-embed-wrap:-webkit-full-screen #preview-embed-stage {
+    flex: 1 1 0%;
+    min-height: 0;
+    align-items: stretch;
+}
+
+#preview-embed-wrap.kantor-preview-fullscreen #preview-embed-iframe,
+#preview-embed-wrap:fullscreen #preview-embed-iframe,
+#preview-embed-wrap:-webkit-full-screen #preview-embed-iframe {
+    height: 100% !important;
+}
+
+.kantor-speech-bubble {
+    position: relative;
+}
+
+.kantor-speech-bubble::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: -4px;
+    width: 7px;
+    height: 7px;
+    transform: translateX(-50%) rotate(45deg);
+    background: inherit;
+    border-right: 1px solid rgba(191, 219, 254, 0.9);
+    border-bottom: 1px solid rgba(191, 219, 254, 0.9);
+}
+
+html.dark .kantor-speech-bubble {
+    background-color: #0f172a !important;
+    border-color: rgba(56, 189, 248, 0.65) !important;
+    color: #f8fafc !important;
+    box-shadow: 0 4px 12px rgba(2, 6, 23, 0.55) !important;
+}
+
+html.dark .kantor-speech-bubble span {
+    color: #f8fafc !important;
+}
+
+html.dark .kantor-speech-bubble::after {
+    background-color: #0f172a !important;
+    border-right-color: rgba(56, 189, 248, 0.65) !important;
+    border-bottom-color: rgba(56, 189, 248, 0.65) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .kantor-typing-dot {
+        animation: none !important;
+    }
+}
+
+/* Unified Clean UI/UX System — Crisp 1px Borders, Minimal Shadow, Smooth Cohesive Light & Dark Mode */
+.roblox-stud-bg {
+    background-color: #f6f9fe;
+}
+
+html.dark .roblox-stud-bg {
+    background-color: #0e1525;
+}
+
+.roblox-header-studs {
+    position: relative;
+}
+
+.roblox-btn-3d {
+    transition: transform 0.08s ease, background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    box-shadow: none !important;
+}
+
+.roblox-btn-3d:active:not(:disabled) {
+    transform: translateY(1px);
+}
+
+.roblox-card {
+    border-width: 1px;
+    border-radius: 1rem;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03) !important;
+}
+
+html.dark .roblox-card {
+    background-color: #131d31 !important;
+    border-color: #23324d !important;
+    color: #f1f5f9;
+    box-shadow: 0 2px 8px rgba(2, 6, 23, 0.28) !important;
+}
+
+dialog[open] {
+    max-height: 85vh;
+    max-height: 85dvh;
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+}
+
+/* Adaptive Modal System — Automatically Fits Content & Screen Width (Zero Empty Void in Safari & Chrome) */
+.ka-modal-std[open] {
+    width: calc(100vw - 1rem) !important;
+    max-width: calc(100vw - 1rem) !important;
+}
+
+@media (min-width: 640px) {
+    .ka-modal-std[open] {
+        width: min(calc(100vw - 2.5rem), clamp(580px, 58vw, 820px)) !important;
+        max-width: min(calc(100vw - 2.5rem), clamp(580px, 58vw, 820px)) !important;
+    }
+
+    #account-pool-modal[open] {
+        width: min(calc(100vw - 2.5rem), clamp(620px, 60vw, 840px)) !important;
+        max-width: min(calc(100vw - 2.5rem), clamp(620px, 60vw, 840px)) !important;
+    }
+}
+
+/* Uniform 40px Control Surface & Baseline Alignment Across All Modals */
+.roblox-dialog input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]):not([type="search"]),
+.roblox-dialog select,
+.roblox-dialog .kantor-select {
+    height: 2.5rem;
+    min-height: 2.5rem;
+    background-color: #ffffff;
+}
+
+.roblox-dialog textarea {
+    background-color: #ffffff;
+}
+
+.roblox-dialog .grid > label:has(> input, > select),
+.roblox-dialog .grid > div:has(> label + input, > label + select) {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+}
+
+/* Native block + fit-content avoids WebKit/Safari <dialog> inset:0 flex-stretch bug */
+.ka-modal-locked[open] {
+    display: block !important;
+    height: fit-content !important;
+    min-height: 0 !important;
+    max-height: min(90dvh, calc(100vh - 1.25rem)) !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+}
+
+.ka-modal-locked[open] > div:first-child {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+}
+
+.ka-modal-ide[open],
+#project-folder-modal[open] {
+    display: block !important;
+    width: calc(100vw - 1.25rem) !important;
+    max-width: calc(100vw - 1.25rem) !important;
+    height: fit-content !important;
+    min-height: 0 !important;
+    max-height: min(88dvh, calc(100vh - 2rem)) !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+}
+
+#project-folder-modal[open] > div:first-child {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+}
+
+@media (min-width: 640px) {
+    .ka-modal-ide[open],
+    #project-folder-modal[open] {
+        width: min(calc(100vw - 2.5rem), clamp(680px, 74vw, 1080px)) !important;
+        max-width: min(calc(100vw - 2.5rem), clamp(680px, 74vw, 1080px)) !important;
+    }
+}
+
+.ka-modal-form {
+    display: block;
+}
+
+.ka-modal-scroll {
+    overflow: visible;
+}
+
+.ka-modal-footer {
+    position: sticky;
+    bottom: 0;
+    z-index: 25;
+    background-color: #ffffff;
+    border-top: 1px solid #dbeafe;
+}
+
+html.dark .ka-modal-footer {
+    background-color: #10192b !important;
+    border-top-color: #263754 !important;
+}
+
+.ka-code-pill {
+    display: inline-flex;
+    align-items: center;
+    border-radius: 0.375rem;
+    border: 1px solid #cbd5e1;
+    background-color: #f1f5f9;
+    padding: 0.125rem 0.45rem;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 10px;
+    font-weight: 700;
+    color: #0f172a;
+}
+
+html.dark .ka-code-pill {
+    border-color: #334155 !important;
+    background-color: #0b1324 !important;
+    color: #7dd3fc !important;
+}
+
+.ka-chevron-box {
+    display: inline-flex;
+    height: 1.5rem;
+    width: 1.5rem;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.5rem;
+    border: 1px solid #bfdbfe;
+    background-color: #ffffff;
+    color: #1d4ed8;
+    transition: transform 0.2s ease, background-color 0.15s ease, border-color 0.15s ease;
+}
+
+html.dark .ka-chevron-box {
+    border-color: #2f4368 !important;
+    background-color: #162238 !important;
+    color: #7dd3fc !important;
+}
+
+.ka-wizard-summary {
+    border-radius: 0.75rem;
+    border: 1px solid #bfdbfe;
+    background-color: #eff6ff;
+    padding: 0.625rem 0.75rem;
+    color: #1e3a8a;
+}
+
+/* Compact Executive Action Icon Toolbar + Instant Crisp Hover Tooltips */
+.ka-toolbar-tray {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    border-radius: 0.875rem;
+    border: 1px solid #dbe5f3;
+    background-color: #f8fafc;
+    padding: 0.25rem;
+}
+
+html.dark .ka-toolbar-tray {
+    border-color: #263754 !important;
+    background-color: #0d1627 !important;
+}
+
+.ka-icon-btn {
+    position: relative;
+    display: inline-flex;
+    height: 2.125rem;
+    width: 2.125rem;
+    flex-shrink: 0;
+    cursor: pointer;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.625rem;
+    border: 1px solid transparent;
+    background-color: transparent;
+    color: #334155;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.ka-icon-btn:hover,
+.ka-icon-btn:focus-visible {
+    background-color: #ffffff;
+    border-color: #bfdbfe;
+    color: #1d4ed8;
+    outline: none;
+}
+
+.ka-icon-btn-danger {
+    color: #e11d48;
+}
+
+.ka-icon-btn-danger:hover,
+.ka-icon-btn-danger:focus-visible {
+    background-color: #fff1f2;
+    border-color: #fecdd3;
+    color: #be123c;
+}
+
+.ka-icon-btn-play {
+    color: #059669;
+}
+
+.ka-icon-btn-play:hover,
+.ka-icon-btn-play:focus-visible {
+    background-color: #ecfdf5;
+    border-color: #a7f3d0;
+    color: #047857;
+}
+
+html.dark .ka-icon-btn {
+    color: #cbd5e1 !important;
+}
+
+html.dark .ka-icon-btn:hover,
+html.dark .ka-icon-btn:focus-visible {
+    background-color: #1b2a47 !important;
+    border-color: #3b5998 !important;
+    color: #7dd3fc !important;
+}
+
+html.dark .ka-icon-btn-danger {
+    color: #fb7185 !important;
+}
+
+html.dark .ka-icon-btn-danger:hover,
+html.dark .ka-icon-btn-danger:focus-visible {
+    background-color: rgba(225, 29, 72, 0.2) !important;
+    border-color: rgba(251, 113, 133, 0.45) !important;
+    color: #fecdd3 !important;
+}
+
+html.dark .ka-icon-btn-play {
+    color: #34d399 !important;
+}
+
+html.dark .ka-icon-btn-play:hover,
+html.dark .ka-icon-btn-play:focus-visible {
+    background-color: rgba(16, 185, 129, 0.2) !important;
+    border-color: rgba(52, 211, 153, 0.45) !important;
+    color: #a7f3d0 !important;
+}
+
+.ka-icon-btn[data-ka-tip]::after {
+    content: attr(data-ka-tip);
+    position: absolute;
+    top: calc(100% + 7px);
+    left: 50%;
+    transform: translateX(-50%) translateY(-3px);
+    white-space: nowrap;
+    pointer-events: none;
+    z-index: 45;
+    border-radius: 0.5rem;
+    background-color: #0f172a;
+    border: 1px solid rgba(148, 163, 184, 0.28);
+    padding: 0.28rem 0.55rem;
+    font-size: 10.5px;
+    font-weight: 700;
+    line-height: 1.2;
+    color: #f8fafc;
+    box-shadow: 0 8px 20px -4px rgba(2, 6, 23, 0.4);
+    opacity: 0;
+    transition: opacity 0.14s ease, transform 0.14s ease;
+}
+
+.ka-icon-btn[data-ka-tip]:hover::after,
+.ka-icon-btn[data-ka-tip]:focus-visible::after {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+}
+
+html.dark .ka-wizard-summary {
+    border-color: #2b4c85 !important;
+    background-color: #142645 !important;
+    color: #dbeafe !important;
+}
+
+.roblox-dialog summary::-webkit-details-marker,
+.ka-collapse > summary::-webkit-details-marker {
+    display: none;
+}
+
+.ka-collapse > summary {
+    list-style: none;
+}
+
+.roblox-dialog {
+    border-width: 1px !important;
+    box-shadow: 0 18px 40px -14px rgba(15, 23, 42, 0.24) !important;
+}
+
+#folder-panel-files:not(.hidden) {
+    width: 100%;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.875rem;
+    align-items: start;
+}
+
+@media (min-width: 768px) {
+    #folder-panel-files:not(.hidden) {
+        grid-template-columns: minmax(230px, 32%) minmax(0, 68%);
+    }
+
+    #folder-panel-files:not(.hidden) > div:first-child #folder-tree-list {
+        max-height: min(56dvh, 460px);
+    }
+
+    #folder-panel-files:not(.hidden) > div:last-child #folder-preview-body {
+        max-height: min(64dvh, 560px);
+    }
+}
+
+#folder-panel-files:not(.hidden) > div {
+    grid-column: auto !important;
+    min-width: 0;
+}
+
+html.dark .roblox-dialog {
+    background-color: #131d31 !important;
+    border-color: #263754 !important;
+    color: #f1f5f9 !important;
+    box-shadow: 0 24px 52px -12px rgba(2, 6, 23, 0.82) !important;
+}
+
+/* Complete Inner Forms, Menus, Tabs, Cards & Modals Smooth Dark Mode Support */
+html.dark header {
+    background: linear-gradient(90deg, #0d1f42 0%, #143269 50%, #0d1f42 100%) !important;
+    border-bottom-color: #234385 !important;
+}
+
+html.dark nav[aria-label="Pindah Lantai Kantor"] {
+    background-color: rgba(7, 13, 28, 0.72) !important;
+    border-color: rgba(147, 197, 253, 0.22) !important;
+}
+
+html.dark nav[aria-label="Pindah Lantai Kantor"] a[data-floor-tab-active="true"] {
+    background: linear-gradient(135deg, #2563eb 0%, #3b82f6 100%) !important;
+    color: #ffffff !important;
+    border: 1px solid rgba(147, 197, 253, 0.55) !important;
+    box-shadow: 0 4px 14px rgba(37, 99, 235, 0.45) !important;
+}
+
+html.dark nav[aria-label="Pindah Lantai Kantor"] a:not([data-floor-tab-active="true"]) {
+    color: #93b4e0 !important;
+}
+
+html.dark nav[aria-label="Pindah Lantai Kantor"] a:not([data-floor-tab-active="true"]):hover {
+    background-color: rgba(255, 255, 255, 0.1) !important;
+    color: #ffffff !important;
+}
+
+html.dark #kantor-3d-stage:fullscreen,
+html.dark #kantor-3d-stage:-webkit-full-screen,
+html.dark #kantor-3d-stage.kantor-stage-fullscreen {
+    background-color: #0e1525 !important;
+}
+
+html.dark #kantor-3d-wrapper {
+    background-color: #0f192e !important;
+}
+
+html.dark #kantor-3d-controls-pad>div {
+    background-color: rgba(19, 29, 49, 0.94) !important;
+    border-color: #293a58 !important;
+    box-shadow: none !important;
+}
+
+html.dark #kantor-3d-controls-pad button[data-pan],
+html.dark #kantor-3d-controls-pad button[data-zoom="out"] {
+    background-color: #1c2a44 !important;
+    border-color: #31456a !important;
+    color: #e2e8f0 !important;
+}
+
+html.dark #kantor-3d-controls-pad button[data-pan]:hover,
+html.dark #kantor-3d-controls-pad button[data-zoom="out"]:hover {
+    background-color: #2563eb !important;
+    color: #ffffff !important;
+}
+
+html.dark #sec-kantor #kantor-3d-stage>div:first-child,
+html.dark #sec-daftar-proyek>div:first-child,
+html.dark #sec-daftar-proyek>div:nth-child(2):not(.p-4) {
+    background: #152138 !important;
+    background-image: none !important;
+    border-color: #253654 !important;
+}
+
+html.dark #sec-daftar-proyek [data-project-card]>div:first-child {
+    border-color: #244075 !important;
+}
+
+/* Override light CSS background-image gradients inside dark cards & modals (preserving progress bars) */
+html.dark [class*="via-white"]:not(.h-full),
+html.dark [class*="to-white"]:not(.h-full),
+html.dark [class*="from-blue-50"]:not(.h-full),
+html.dark [class*="from-indigo-50"]:not(.h-full),
+html.dark [class*="from-slate-50"]:not(.h-full),
+html.dark [class*="from-emerald-50"]:not(.h-full) {
+    background-image: none !important;
+    background-color: #18243c !important;
+    border-color: #293b5c !important;
+    color: #e2e8f0 !important;
+}
+
+html.dark #sec-daftar-proyek [data-project-card]>div:last-child,
+html.dark [data-employee-card],
+html.dark [data-boss-card],
+html.dark [data-account-card],
+html.dark #folder-floor1-preview>div,
+html.dark #folder-floor2-preview>div,
+html.dark #folder-panel-preview>div,
+html.dark #folder-panel-files>div,
+html.dark #sop-modal pre,
+html.dark .roblox-dialog details,
+html.dark .roblox-dialog .bg-white,
+html.dark .roblox-dialog .bg-white\/80,
+html.dark .roblox-dialog .bg-white\/90,
+html.dark .roblox-dialog .bg-slate-50,
+html.dark .roblox-dialog .bg-slate-50\/50,
+html.dark .roblox-dialog .bg-slate-50\/60,
+html.dark .roblox-dialog .bg-slate-50\/70,
+html.dark .roblox-dialog .bg-slate-50\/80,
+html.dark .roblox-dialog .bg-slate-50\/90,
+html.dark .roblox-dialog .bg-blue-50\/30,
+html.dark .roblox-dialog .bg-blue-50\/40,
+html.dark .roblox-dialog .bg-blue-50\/50,
+html.dark .roblox-dialog .bg-blue-50\/60,
+html.dark .roblox-dialog .bg-blue-50\/70,
+html.dark .roblox-dialog .bg-blue-50\/80 {
+    background-color: #18243c !important;
+    background-image: none !important;
+    border-color: #293b5c !important;
+    color: #e2e8f0 !important;
+    box-shadow: none !important;
+}
+
+html.dark [data-quota-box] .bg-white,
+html.dark [data-employee-card] .bg-blue-50\/50,
+html.dark [data-boss-card] .bg-amber-50\/70,
+html.dark #folder-tree-list,
+html.dark #folder-preview-body {
+    background-color: #111a2d !important;
+    border-color: #243552 !important;
+    color: #e2e8f0 !important;
+}
+
+html.dark [data-boss-card] .bg-amber-50\/70 p,
+html.dark [data-employee-card] [data-employee-activity-text] {
+    color: #e2e8f0 !important;
+}
+
+/* Smooth Dark Mode Palette for All Secondary Buttons, Status Pills, Progress Tracks & Folder Tabs */
+html.dark .bg-white:not([data-stage-pill]):not(#pipeline-progress-badge):not(#fs-pipeline-progress-badge),
+html.dark .bg-white\/80,
+html.dark .bg-white\/90 {
+    background-color: #1c2a44 !important;
+    border-color: #2f4368 !important;
+    color: #e2e8f0 !important;
+}
+
+html.dark button.bg-white:hover,
+html.dark a.bg-white:hover,
+html.dark .roblox-dialog button.bg-white:hover,
+html.dark .roblox-dialog a.bg-white:hover {
+    background-color: #253859 !important;
+    border-color: #60a5fa !important;
+    color: #ffffff !important;
+}
+
+html.dark .bg-slate-50,
+html.dark .bg-slate-50\/50,
+html.dark .bg-slate-50\/60,
+html.dark .bg-slate-50\/70,
+html.dark .bg-slate-50\/80,
+html.dark .bg-slate-50\/90 {
+    background-color: #162238 !important;
+    border-color: #283a59 !important;
+    color: #cbd5e1 !important;
+}
+
+html.dark .bg-slate-100:not(.h-1\.5):not(.h-2),
+html.dark .bg-slate-200:not(.h-1\.5):not(.h-2),
+html.dark .bg-slate-200\/80,
+html.dark .bg-slate-500\/10,
+html.dark .bg-gray-100,
+html.dark .bg-gray-200 {
+    background-color: #1e293b !important;
+    border-color: #334155 !important;
+    color: #e2e8f0 !important;
+}
+
+html.dark .bg-blue-50,
+html.dark .bg-blue-50\/20,
+html.dark .bg-blue-50\/30,
+html.dark .bg-blue-50\/40,
+html.dark .bg-blue-50\/50,
+html.dark .bg-blue-50\/60,
+html.dark .bg-blue-50\/70,
+html.dark .bg-blue-50\/80,
+html.dark .bg-blue-100:not(.h-1\.5):not(.h-2),
+html.dark .bg-blue-100\/60,
+html.dark .bg-blue-100\/70,
+html.dark .bg-blue-100\/80,
+html.dark .bg-blue-100\/90 {
+    background-color: #172b4d !important;
+    border-color: #2b4c85 !important;
+    color: #dbeafe !important;
+}
+
+html.dark .bg-slate-50\/30,
+html.dark .bg-slate-50\/40,
+html.dark .bg-slate-100\/80,
+html.dark .bg-white\/70,
+html.dark .bg-white\/95 {
+    background-color: #162238 !important;
+    border-color: #283a59 !important;
+    color: #e2e8f0 !important;
+}
+
+html.dark .hover\:bg-blue-50:hover,
+html.dark .hover\:bg-slate-50:hover,
+html.dark .hover\:bg-slate-100:hover,
+html.dark .hover\:bg-indigo-50:hover {
+    background-color: #1e2d4a !important;
+    border-color: #38bdf8 !important;
+    color: #ffffff !important;
+}
+
+html.dark .hover\:bg-blue-100:hover {
+    background-color: #1d4ed8 !important;
+    border-color: #60a5fa !important;
+    color: #ffffff !important;
+}
+
+html.dark .h-1\.5.bg-slate-100,
+html.dark .h-2.bg-slate-100,
+html.dark .h-1\.5.bg-blue-100,
+html.dark .h-2.bg-blue-100 {
+    background-color: #0c1424 !important;
+    border-color: transparent !important;
+}
+
+html.dark .bg-sky-50,
+html.dark .bg-sky-100 {
+    background-color: rgba(14, 165, 233, 0.16) !important;
+    border-color: rgba(56, 189, 248, 0.32) !important;
+    color: #7dd3fc !important;
+}
+
+html.dark .bg-indigo-50,
+html.dark .bg-indigo-50\/30,
+html.dark .bg-indigo-50\/50,
+html.dark .bg-indigo-50\/70,
+html.dark .bg-indigo-50\/80,
+html.dark .bg-indigo-100 {
+    background-color: #1e254a !important;
+    border-color: #3a4887 !important;
+    color: #e0e7ff !important;
+}
+
+html.dark .bg-purple-50,
+html.dark .bg-purple-100 {
+    background-color: #2a1b4a !important;
+    border-color: #5b3b9c !important;
+    color: #ede9fe !important;
+}
+
+html.dark .text-purple-800,
+html.dark .text-purple-700 {
+    color: #ddd6fe !important;
+}
+
+html.dark button.bg-indigo-50:hover,
+html.dark button.bg-indigo-50\/80:hover {
+    background-color: #4f46e5 !important;
+    border-color: #6366f1 !important;
+    color: #ffffff !important;
+}
+
+html.dark .bg-emerald-50,
+html.dark .bg-emerald-50\/25,
+html.dark .bg-emerald-50\/40,
+html.dark .bg-emerald-50\/50,
+html.dark .bg-emerald-50\/60,
+html.dark .bg-emerald-50\/80,
+html.dark .bg-emerald-100,
+html.dark .bg-emerald-500\/15,
+html.dark .bg-emerald-500\/20 {
+    background-color: #0d2f28 !important;
+    border-color: #1c6b58 !important;
+    color: #a7f3d0 !important;
+}
+
+html.dark button.bg-emerald-50:hover,
+html.dark a.bg-emerald-50:hover {
+    background-color: #059669 !important;
+    border-color: #10b981 !important;
+    color: #ffffff !important;
+}
+
+html.dark .bg-amber-50,
+html.dark .bg-amber-50\/40,
+html.dark .bg-amber-50\/50,
+html.dark .bg-amber-50\/60,
+html.dark .bg-amber-50\/70,
+html.dark .bg-amber-50\/80,
+html.dark .bg-amber-100,
+html.dark .bg-amber-200\/70,
+html.dark .bg-amber-500\/15 {
+    background-color: #36240c !important;
+    border-color: #855a19 !important;
+    color: #fef3c7 !important;
+}
+
+html.dark button.bg-amber-50:hover {
+    background-color: rgba(245, 158, 11, 0.28) !important;
+    border-color: rgba(251, 191, 36, 0.52) !important;
+    color: #fef3c7 !important;
+}
+
+html.dark .bg-rose-50,
+html.dark .bg-rose-50\/50,
+html.dark .bg-rose-50\/60,
+html.dark .bg-rose-50\/70,
+html.dark .bg-rose-50\/80,
+html.dark .bg-rose-50\/90,
+html.dark .bg-rose-100,
+html.dark .bg-rose-500\/20 {
+    background-color: #3b1322 !important;
+    border-color: #882647 !important;
+    color: #ffe4e6 !important;
+}
+
+html.dark #folder-audit-findings p,
+html.dark #folder-findings-list p,
+html.dark #folder-findings-list li {
+    color: #e2e8f0 !important;
+}
+
+html.dark #folder-findings-list h4,
+html.dark #folder-findings-list strong {
+    color: #f8fafc !important;
+}
+
+html.dark button.bg-rose-50:hover,
+html.dark button.bg-rose-50\/70:hover,
+html.dark button.bg-rose-50\/80:hover {
+    background-color: #e11d48 !important;
+    border-color: #f43f5e !important;
+    color: #ffffff !important;
+}
+
+html.dark [data-boss-card] [data-toggle-boss-rename]:not(.h-6) {
+    background-color: #1c2a44 !important;
+    border: 1px solid rgba(251, 191, 36, 0.34) !important;
+    color: #fde68a !important;
+}
+
+html.dark .border-t.border-blue-100,
+html.dark .border-b.border-blue-100,
+html.dark .border-t.border-slate-100,
+html.dark .border-b.border-slate-100,
+html.dark .border-slate-200,
+html.dark .border-slate-200\/80,
+html.dark .border-slate-200\/90,
+html.dark .border-blue-200,
+html.dark .border-blue-200\/80,
+html.dark .border-blue-200\/90,
+html.dark .border-t.border-amber-200\/60 {
+    border-color: #293b5c !important;
+}
+
+html.dark h1,
+html.dark h2,
+html.dark h3,
+html.dark h4,
+html.dark [data-boss-name],
+html.dark [data-employee-name],
+html.dark .roblox-dialog label,
+html.dark .roblox-dialog .text-blue-950,
+html.dark .roblox-dialog .text-blue-900,
+html.dark .roblox-dialog .text-indigo-950,
+html.dark .roblox-dialog .text-emerald-950,
+html.dark .roblox-dialog .text-emerald-900,
+html.dark .roblox-dialog .text-rose-950,
+html.dark .roblox-dialog .text-rose-900,
+html.dark .roblox-dialog .text-slate-950,
+html.dark .roblox-dialog .text-slate-900,
+html.dark .roblox-dialog .text-slate-800,
+html.dark #sec-daftar-proyek .text-blue-950,
+html.dark #sec-tim .text-blue-950 {
+    color: #f8fafc !important;
+}
+
+html.dark .text-slate-700,
+html.dark .roblox-dialog .text-slate-700 {
+    color: #e2e8f0 !important;
+}
+
+html.dark .text-blue-800,
+html.dark .text-blue-700:not(.bg-white) {
+    color: #93c5fd !important;
+}
+
+html.dark .text-indigo-800,
+html.dark .text-indigo-700 {
+    color: #c7d2fe !important;
+}
+
+html.dark .text-emerald-800,
+html.dark .text-emerald-700 {
+    color: #6ee7b7 !important;
+}
+
+html.dark .text-amber-800,
+html.dark .text-amber-700 {
+    color: #fcd34d !important;
+}
+
+html.dark .text-rose-800,
+html.dark .text-rose-700 {
+    color: #fda4af !important;
+}
+
+html.dark #sec-daftar-proyek .text-slate-600,
+html.dark #sec-daftar-proyek .text-slate-500,
+html.dark #sec-tim .text-slate-600,
+html.dark #sec-tim .text-slate-500,
+html.dark .roblox-dialog .text-slate-600,
+html.dark .roblox-dialog .text-slate-500 {
+    color: #cbd5e1 !important;
+}
+
+html.dark .text-slate-600,
+html.dark .text-slate-500 {
+    color: #cbd5e1 !important;
+}
+
+html.dark input[type="checkbox"],
+html.dark input[type="radio"] {
+    accent-color: #38bdf8;
+}
+
+html.dark input:not([type="checkbox"]):not([type="radio"]),
+html.dark select,
+html.dark textarea,
+html.dark .kantor-select {
+    background-color: #0f1829 !important;
+    border-color: #2b3e5e !important;
+    color: #f8fafc !important;
+    box-shadow: none !important;
+}
+
+html.dark input[type="file"]::file-selector-button {
+    background-color: #1e3a8a !important;
+    color: #dbeafe !important;
+    border: 1px solid #3b82f6 !important;
+}
+
+html.dark input:not([type="checkbox"]):not([type="radio"]):focus,
+html.dark select:focus,
+html.dark textarea:focus,
+html.dark .kantor-select:focus-visible {
+    border-color: #38bdf8 !important;
+}
+
+html.dark input::placeholder,
+html.dark textarea::placeholder {
+    color: #94a3b8 !important;
+}
+
+html.dark nav.fixed.bottom-0 {
+    background-color: rgba(15, 23, 40, 0.96) !important;
+    border-top-color: #253654 !important;
+}
+
+/* Team Chat Feed & Cards — 100% Solid High-Contrast Smooth Surfaces */
+.ka-chat-feed {
+    background-color: #f8fafc;
+}
+
+html.dark .ka-chat-feed {
+    background-color: #0f1728 !important;
+}
+
+.ka-chat-filterbar {
+    background-color: #ffffff;
+    border-color: #e2e8f0;
+}
+
+html.dark .ka-chat-filterbar {
+    background-color: #131d31 !important;
+    border-color: #253654 !important;
+}
+
+.ka-chat-card {
+    background-color: #ffffff;
+    border: 1px solid #e2e8f0;
+    color: #0f172a;
+}
+
+.ka-chat-card:hover {
+    border-color: #93c5fd;
+}
+
+html.dark .ka-chat-card {
+    background-color: #17233a !important;
+    border: 1px solid #283a59 !important;
+    color: #f8fafc !important;
+}
+
+html.dark .ka-chat-card:hover {
+    border-color: #38bdf8 !important;
+}
+
+.ka-chat-card-active {
+    background-color: #eff6ff;
+    border: 1px solid #60a5fa;
+    color: #0f172a;
+}
+
+html.dark .ka-chat-card-active {
+    background-color: #132a4f !important;
+    border: 1px solid #38bdf8 !important;
+    color: #f8fafc !important;
+}
+
+.ka-chat-card-owner {
+    background-color: #fffbeb;
+    border: 1px solid #fcd34d;
+    color: #0f172a;
+}
+
+html.dark .ka-chat-card-owner {
+    background-color: #271d0b !important;
+    border: 1px solid #d97706 !important;
+    color: #fef3c7 !important;
+}
+
+.ka-chat-card-error {
+    background-color: #fff1f2;
+    border: 1px solid #fda4af;
+    color: #881337;
+}
+
+html.dark .ka-chat-card-error {
+    background-color: #31101c !important;
+    border: 1px solid #f43f5e !important;
+    color: #ffe4e6 !important;
+}
+
+.ka-chat-msg {
+    color: #1e293b;
+}
+
+html.dark .ka-chat-msg {
+    color: #f1f5f9 !important;
+}
+
+.ka-chat-card-error .ka-chat-msg {
+    color: #9f1239;
+}
+
+html.dark .ka-chat-card-error .ka-chat-msg {
+    color: #ffe4e6 !important;
+}
+
+.ka-chat-role {
+    background-color: #eff6ff;
+    border: 1px solid #bfdbfe;
+    color: #1d4ed8;
+}
+
+html.dark .ka-chat-role {
+    background-color: #1c3163 !important;
+    border: 1px solid #2e5099 !important;
+    color: #93c5fd !important;
+}
+
+.ka-chat-readgroup {
+    background-color: #ffffff;
+    border: 1px solid #e2e8f0;
+    color: #0f172a;
+}
+
+html.dark .ka-chat-readgroup {
+    background-color: #162238 !important;
+    border: 1px solid #283a59 !important;
+    color: #e2e8f0 !important;
+}
+
+.ka-filter-pill {
+    background-color: #ffffff;
+    border: 1px solid #dbeafe;
+    color: #1e40af;
+}
+
+.ka-filter-pill:hover {
+    background-color: #eff6ff;
+}
+
+html.dark .ka-filter-pill {
+    background-color: #17233a !important;
+    border: 1px solid #293b5c !important;
+    color: #cbd5e1 !important;
+}
+
+html.dark .ka-filter-pill:hover {
+    border-color: #38bdf8 !important;
+    color: #ffffff !important;
+}
+
+.ka-filter-pill-active {
+    background-color: #2563eb !important;
+    border: 1px solid #1d4ed8 !important;
+    color: #ffffff !important;
+}
+
+html.dark .ka-filter-pill-active {
+    background-color: #0284c7 !important;
+    border: 1px solid #38bdf8 !important;
+    color: #ffffff !important;
+}
+
+.roblox-chat-scroll::-webkit-scrollbar {
+    width: 5px;
+}
+
+.roblox-chat-scroll::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.roblox-chat-scroll::-webkit-scrollbar-thumb {
+    background: rgba(59, 130, 246, 0.3);
+    border-radius: 9999px;
+}
+
+.roblox-chat-scroll::-webkit-scrollbar-thumb:hover {
+    background: rgba(37, 99, 235, 0.55);
+}
+
+/* Branded Custom Select Dropdown (Safari / Firefox Fallback) — Opaque High-Contrast Light & Dark */
+.ka-branded-trigger {
+    background-color: #ffffff;
+    border-color: #bfdbfe;
+    color: #0f172a;
+}
+
+.ka-branded-trigger:hover {
+    border-color: #3b82f6;
+}
+
+.ka-branded-trigger:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.ka-branded-menu {
+    margin: 0;
+    inset: auto;
+    box-sizing: border-box;
+    background-color: #ffffff;
+    border: 1px solid #bfdbfe;
+    box-shadow: 0 20px 44px -12px rgba(15, 23, 42, 0.25);
+    color: #0f172a;
+}
+
+.ka-branded-menu[popover] {
+    margin: 0;
+    inset: auto;
+    padding: 0.375rem;
+}
+
+.ka-branded-option > span,
+.ka-branded-option-selected > span {
+    overflow-wrap: anywhere;
+}
+
+.ka-branded-search-wrap {
+    background-color: #ffffff;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.ka-branded-search {
+    background-color: #f8fafc;
+    border-color: #cbd5e1;
+    color: #0f172a;
+}
+
+.ka-branded-search:focus {
+    border-color: #3b82f6;
+}
+
+.ka-branded-option {
+    background-color: transparent;
+    color: #1e293b;
+}
+
+.ka-branded-option:hover,
+.ka-branded-option:focus-visible {
+    background-color: #eff6ff;
+    color: #0f172a;
+    outline: none;
+}
+
+.ka-branded-option-selected {
+    background-color: #dbeafe;
+    color: #1e3a8a;
+    font-weight: 800;
+}
+
+.ka-branded-option-selected:hover,
+.ka-branded-option-selected:focus-visible {
+    background-color: #bfdbfe;
+    color: #172554;
+    outline: none;
+}
+
+.ka-branded-optgroup {
+    color: #1d4ed8;
+}
+
+html.dark .ka-branded-trigger {
+    background-color: #0f1829 !important;
+    border-color: #2b3e5e !important;
+    color: #f8fafc !important;
+}
+
+html.dark .ka-branded-trigger:hover {
+    border-color: #38bdf8 !important;
+}
+
+html.dark .ka-branded-trigger svg {
+    color: #38bdf8 !important;
+}
+
+html.dark .ka-branded-menu {
+    background-color: #0f172a !important;
+    border: 1px solid #334155 !important;
+    box-shadow: 0 24px 56px -12px rgba(2, 6, 23, 0.85) !important;
+    color: #f8fafc !important;
+}
+
+html.dark .ka-branded-option {
+    background-color: transparent !important;
+    color: #e2e8f0 !important;
+}
+
+html.dark .ka-branded-option:hover,
+html.dark .ka-branded-option:focus-visible {
+    background-color: #1e293b !important;
+    color: #ffffff !important;
+    outline: none;
+}
+
+html.dark .ka-branded-option-selected {
+    background-color: #1d4ed8 !important;
+    color: #ffffff !important;
+    font-weight: 800;
+}
+
+html.dark .ka-branded-option-selected:hover,
+html.dark .ka-branded-option-selected:focus-visible {
+    background-color: #2563eb !important;
+    color: #ffffff !important;
+    outline: none;
+}
+
+html.dark .ka-branded-option-selected svg {
+    color: #bfdbfe !important;
+}
+
+html.dark .ka-branded-optgroup {
+    color: #38bdf8 !important;
+}
+
+html.dark .ka-branded-search-wrap {
+    background-color: #0f172a !important;
+    border-bottom: 1px solid #1e293b !important;
+}
+
+html.dark .ka-branded-search {
+    background-color: #162238 !important;
+    border-color: #334155 !important;
+    color: #f8fafc !important;
+}
+
+html.dark .ka-branded-search:focus {
+    border-color: #38bdf8 !important;
+}
+
+/* Sleek Native Select Dropdowns (for non-base-select browsers or non-kantor-select fields) */
+select:not([multiple]):not([size]) {
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3E%3Cpath stroke='%23245fb5' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.9' d='m5.75 7.75 4.25 4.5 4.25-4.5'/%3E%3C/svg%3E") !important;
+    background-position: right 0.65rem center !important;
+    background-repeat: no-repeat !important;
+    background-size: 1.05rem 1.05rem !important;
+    padding-right: 2.3rem !important;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    cursor: pointer;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+}
+
+select:not([multiple]):not([size]):hover {
+    border-color: #3678d1 !important;
+}
+
+select:not([multiple]):not([size]):focus {
+    border-color: #245fb5 !important;
+    box-shadow: 0 0 0 3px rgba(36, 95, 181, 0.15) !important;
+    outline: none !important;
+}
+
+html.dark select:not([multiple]):not([size]) {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3E%3Cpath stroke='%2338bdf8' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.9' d='m5.75 7.75 4.25 4.5 4.25-4.5'/%3E%3C/svg%3E") !important;
+    box-shadow: 0 1px 2px rgba(2, 6, 23, 0.35);
+}
+
+html.dark select:not([multiple]):not([size]):hover {
+    border-color: #38bdf8 !important;
+}
+
+html.dark select:not([multiple]):not([size]):focus {
+    border-color: #38bdf8 !important;
+    box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2) !important;
+}
+
+/* Centered Segmented Tab Tray */
+.ka-segmented-tray {
+    background-color: #eef4fc;
+    border: 1px solid #d7e6f9;
+}
+
+html.dark .ka-segmented-tray {
+    background-color: #0e1627 !important;
+    border-color: #243452 !important;
+}
+
+html.dark code:not(pre code) {
+    color: #7dd3fc !important;
+}
+
+html.dark #folder-modal-status,
+html.dark #pipeline-progress-badge,
+html.dark #fs-pipeline-progress-badge {
+    background-color: #0f172a !important;
+    color: #7dd3fc !important;
+    border: 1px solid rgba(125, 211, 252, 0.35) !important;
+}

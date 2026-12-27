@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="kai-bg" x1="6" y1="4" x2="58" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1b4b94"/>
+      <stop offset="55%" stop-color="#245fb5"/>
+      <stop offset="100%" stop-color="#3678d1"/>
+    </linearGradient>
+    <linearGradient id="kai-accent" x1="34" y1="12" x2="52" y2="30" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#93c5fd"/>
+      <stop offset="100%" stop-color="#ffffff"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#kai-bg)"/>
+  <rect x="3" y="3" width="58" height="58" rx="15" stroke="white" stroke-opacity="0.22" stroke-width="2"/>
+  <!-- Stylized K + Modern Office Tower -->
+  <path d="M18 17C18 15.8954 18.8954 15 20 15H24.5C25.6046 15 26.5 15.8954 26.5 17V47C26.5 48.1046 25.6046 49 24.5 49H20C18.8954 49 18 48.1046 18 47V17Z" fill="white"/>
+  <path d="M27.5 31.8L41.2 17.3C42.1 16.35 43.6 16.35 44.5 17.3L46.4 19.3C47.25 20.2 47.22 21.6 46.35 22.48L36.2 32.6L46.7 44.5C47.5 45.4 47.42 46.8 46.52 47.62L44.6 49.35C43.7 50.15 42.3 50.08 41.5 49.18L27.5 33.4V31.8Z" fill="white" fill-opacity="0.95"/>
+  <!-- AI Sparkle Node -->
+  <path d="M47 11L48.4 14.6L52 16L48.4 17.4L47 21L45.6 17.4L42 16L45.6 14.6L47 11Z" fill="url(#kai-accent)"/>
+</svg>

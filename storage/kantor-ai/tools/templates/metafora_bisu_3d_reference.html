@@ -1,0 +1,1822 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Kamu Nggak Lemah — Animasi 3D Three.js Metafora Bisu</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body {
+    width: 1080px; height: 1920px; overflow: hidden; background: #0a0f1d;
+    font-family: 'KantorRounded', 'SF Pro Rounded', 'Arial Rounded MT Bold', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  #webgl-wrap { position: fixed; inset: 0; width: 1080px; height: 1920px; }
+  canvas { display: block; width: 1080px; height: 1920px; }
+
+  /* Crisp anti-aliased HTML/CSS 3D-projected overlay layer (ZERO ugly jagged strokes!) */
+  #ui-layer {
+    position: fixed; inset: 0; width: 1080px; height: 1920px; pointer-events: none; overflow: hidden; z-index: 30;
+  }
+  .meter-wrap {
+    position: absolute;
+    transform: translate(-50%, -100%);
+    display: flex; flex-direction: column; align-items: center; gap: 5px;
+    will-change: transform, opacity;
+  }
+  .meter-label {
+    font-size: 20px; font-weight: 800; letter-spacing: 0.14em; color: rgba(241, 245, 249, 0.94);
+    text-shadow: 0 2px 10px rgba(0,0,0,0.85), 0 1px 2px rgba(0,0,0,0.95);
+    text-transform: uppercase;
+  }
+  .meter-pill {
+    min-width: 126px; padding: 7px 20px 8px; border-radius: 18px;
+    background: linear-gradient(180deg, rgba(17,24,39,0.88), rgba(9,13,24,0.92));
+    border: 1.5px solid rgba(255,255,255,0.16);
+    box-shadow: 0 10px 26px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.14);
+    text-align: center;
+  }
+  .meter-pill.critical {
+    border-color: rgba(248,113,113,0.75);
+    box-shadow: 0 0 22px rgba(239,68,68,0.45), 0 10px 24px rgba(0,0,0,0.6);
+  }
+  .meter-val {
+    font-size: 32px; font-weight: 900; line-height: 1.05; letter-spacing: -0.02em;
+    color: #fde047;
+    text-shadow: 0 2px 8px rgba(0,0,0,0.55);
+  }
+  .meter-val.critical { color: #f87171; }
+  .meter-val.zero { color: #94a3b8; }
+  .meter-val.high { color: #6ee7b7; }
+  .meter-track {
+    width: 118px; height: 8px; border-radius: 999px; overflow: hidden;
+    background: rgba(15,23,42,0.86); border: 1px solid rgba(255,255,255,0.10);
+    box-shadow: 0 3px 10px rgba(0,0,0,0.45);
+  }
+  .meter-fill {
+    height: 100%; border-radius: 999px;
+    background: linear-gradient(90deg, #f59e0b, #fde047);
+    box-shadow: 0 0 12px rgba(251,191,36,0.65);
+  }
+  .meter-fill.critical { background: linear-gradient(90deg, #dc2626, #f87171); box-shadow: 0 0 14px rgba(239,68,68,0.85); }
+  .meter-fill.high { background: linear-gradient(90deg, #10b981, #fde047); box-shadow: 0 0 12px rgba(52,211,153,0.7); }
+
+  /* Glowing Cinema Word Projectile Badge */
+  #projectile-el {
+    position: absolute; display: none;
+    transform: translate(-18%, -50%);
+    padding: 16px 64px 16px 34px; border-radius: 999px;
+    background: linear-gradient(90deg, rgba(239,68,68,0.96) 0%, rgba(185,28,28,0.82) 55%, rgba(185,28,28,0) 100%);
+    box-shadow: 0 0 46px rgba(239,68,68,0.75), inset 0 2px 0 rgba(255,255,255,0.35);
+    color: #ffffff; font-size: 56px; font-weight: 900; letter-spacing: 0.04em;
+    text-shadow: 0 4px 18px rgba(127,29,29,0.95), 0 2px 4px rgba(0,0,0,0.8);
+    white-space: nowrap;
+  }
+  #projectile-el.gold {
+    background: linear-gradient(90deg, rgba(251,146,60,0.95) 0%, rgba(234,88,12,0.72) 55%, rgba(234,88,12,0) 100%);
+    box-shadow: 0 0 46px rgba(251,191,36,0.8), inset 0 2px 0 rgba(255,255,255,0.45);
+  }
+
+  /* Cinematic Screen Vignette & Hit Flash */
+  #vignette {
+    position: fixed; inset: 0; pointer-events: none; z-index: 15;
+    background: radial-gradient(ellipse at 50% 48%, rgba(0,0,0,0) 46%, rgba(8,12,24,0.52) 100%);
+  }
+  #hit-flash {
+    position: fixed; inset: 0; pointer-events: none; opacity: 0; z-index: 25;
+    background: radial-gradient(circle at 46% 58%, rgba(239,68,68,0.46), rgba(153,27,27,0.22) 65%, transparent 100%);
+  }
+
+  /* Soft cinematic upper scrim so the poetic sunrise quote is 100% razor-readable & magazine-worthy */
+  #quote-scrim {
+    position: fixed; left: 0; right: 0; top: 0; height: 760px; pointer-events: none; z-index: 22; opacity: 0;
+    background: linear-gradient(180deg, rgba(20, 17, 36, 0.72) 0%, rgba(28, 22, 46, 0.44) 56%, rgba(28, 22, 46, 0) 100%);
+  }
+
+  /* Kapurnama-Style Crisp Rounded Bold Closing Quote (smooth paint-order stroke + warm golden keyword highlight!) */
+  #closing-quote {
+    position: absolute; left: 72px; right: 72px; top: 245px;
+    text-align: center; opacity: 0;
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+  }
+  #closing-quote .q-text {
+    font-family: 'KantorRounded', 'SF Pro Rounded', 'Arial Rounded MT Bold', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 56px; font-weight: 900; line-height: 1.28; letter-spacing: -0.01em;
+    color: #ffffff;
+    -webkit-text-stroke: 8px #1e1828;
+    paint-order: stroke fill;
+    filter: drop-shadow(0 6px 16px rgba(10, 8, 22, 0.62));
+  }
+  #closing-quote .q-text .accent {
+    color: #fbbf24;
+    -webkit-text-stroke: 8px #261910;
+    paint-order: stroke fill;
+  }
+</style>
+</head>
+<body>
+<div id="webgl-wrap"></div>
+<div id="vignette" data-ka-keep="1"></div>
+<div id="quote-scrim" data-ka-keep="1"></div>
+<div id="hit-flash" data-ka-keep="1"></div>
+<div id="ui-layer" data-ka-keep="1">
+  <div id="m-protag" class="meter-wrap">
+    <div class="meter-label">TENAGA</div>
+    <div class="meter-pill"><div class="meter-val">60%</div></div>
+    <div class="meter-track"><div class="meter-fill" style="width:60%"></div></div>
+  </div>
+  <div id="m-comp" class="meter-wrap" style="display:none">
+    <div class="meter-label">TENAGA</div>
+    <div class="meter-pill"><div class="meter-val">48%</div></div>
+    <div class="meter-track"><div class="meter-fill" style="width:48%"></div></div>
+  </div>
+  <div id="m-npc1" class="meter-wrap" style="display:none; transform: translate(-50%,-100%) scale(0.72);">
+    <div class="meter-label">TENAGA</div>
+    <div class="meter-pill"><div class="meter-val zero">0%</div></div>
+    <div class="meter-track"><div class="meter-fill" style="width:0%"></div></div>
+  </div>
+  <div id="m-npc2" class="meter-wrap" style="display:none; transform: translate(-50%,-100%) scale(0.72);">
+    <div class="meter-label">TENAGA</div>
+    <div class="meter-pill"><div class="meter-val zero">0%</div></div>
+    <div class="meter-track"><div class="meter-fill" style="width:0%"></div></div>
+  </div>
+  <div id="projectile-el">GAGAL</div>
+  <div id="closing-quote">
+    <div class="q-text">
+      Kamu nggak harus selalu<br>
+      kuat sendirian; kadang,<br>
+      satu genggaman saja cukup buat<br>
+      <span class="accent">melangkah lagi.</span>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const W = 1080, H = 1920;
+  const DURATION = 46;
+  window.DURATION = DURATION;
+
+  const THREE = window.THREE;
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const lerp = (a, b, t) => a + (b - a) * clamp(t, 0, 1);
+  const smooth = (t) => { const x = clamp(t, 0, 1); return x * x * (3 - 2 * x); };
+  const easeOut = (t) => 1 - Math.pow(1 - clamp(t, 0, 1), 3);
+
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return () => {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  const rand = mulberry32(202612243);
+
+  // === HIGH-DPI 4K-CRISP WEBGL RENDERER ===
+  const wrap = document.getElementById('webgl-wrap');
+  const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+  renderer.setSize(W, H, false);
+  renderer.setPixelRatio(2); // 2x supersampling for razor-sharp 4K-like edges!
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.22;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  wrap.appendChild(renderer.domElement);
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x131b30);
+  scene.fog = new THREE.FogExp2(0x162038, 0.022);
+
+  const camera = new THREE.PerspectiveCamera(40, W / H, 0.1, 180);
+
+  // Subtle PMREM environment for realistic wet road & fabric specular highlights
+  if (typeof THREE.PMREMGenerator === 'function') {
+    try {
+      const pmrem = new THREE.PMREMGenerator(renderer);
+      const envScene = new THREE.Scene();
+      envScene.background = new THREE.Color(0x162038);
+      const warmPanel = new THREE.Mesh(
+        new THREE.PlaneGeometry(14, 14),
+        new THREE.MeshBasicMaterial({ color: new THREE.Color(0xfde68a).multiplyScalar(1.3), side: THREE.DoubleSide })
+      );
+      warmPanel.position.set(6, 12, 8);
+      warmPanel.lookAt(0, 0, 0);
+      envScene.add(warmPanel);
+      const coolPanel = new THREE.Mesh(
+        new THREE.PlaneGeometry(18, 12),
+        new THREE.MeshBasicMaterial({ color: new THREE.Color(0x60a5fa).multiplyScalar(0.9), side: THREE.DoubleSide })
+      );
+      coolPanel.position.set(-10, 8, -8);
+      coolPanel.lookAt(0, 0, 0);
+      envScene.add(coolPanel);
+      scene.environment = pmrem.fromScene(envScene, 0.04).texture;
+      pmrem.dispose();
+    } catch {}
+  }
+
+  // === PROCEDURAL HIGH-RES PBR TEXTURES ===
+  function makeAsphaltTextures() {
+    const c = document.createElement('canvas');
+    c.width = 512; c.height = 512;
+    const g = c.getContext('2d');
+    g.fillStyle = '#252c3b';
+    g.fillRect(0, 0, 512, 512);
+    for (let i = 0; i < 4200; i++) {
+      const x = rand() * 512, y = rand() * 512;
+      const v = 32 + Math.floor(rand() * 26);
+      g.fillStyle = `rgb(${v},${v + 5},${v + 13})`;
+      g.fillRect(x, y, 2 + rand() * 2.5, 2 + rand() * 2.5);
+    }
+    // Subtle realistic damp streaks & soft reflective wet patches (no harsh black blotches!)
+    const rc = document.createElement('canvas');
+    rc.width = 512; rc.height = 512;
+    const rg = rc.getContext('2d');
+    rg.fillStyle = '#b8b8b8';
+    rg.fillRect(0, 0, 512, 512);
+    for (let p = 0; p < 5; p++) {
+      const px = 64 + rand() * 384, py = 140 + rand() * 240;
+      const r = 60 + rand() * 75;
+      const rGrad = rg.createRadialGradient(px, py, 4, px, py, r);
+      rGrad.addColorStop(0, '#1e1e1e');
+      rGrad.addColorStop(0.55, '#4c4c4c');
+      rGrad.addColorStop(1, 'rgba(184,184,184,0)');
+      rg.fillStyle = rGrad;
+      rg.fillRect(px - r, py - r, r * 2, r * 2);
+
+      const dGrad = g.createRadialGradient(px, py, 4, px, py, r);
+      dGrad.addColorStop(0, 'rgba(18,24,38,0.28)');
+      dGrad.addColorStop(0.6, 'rgba(20,27,42,0.12)');
+      dGrad.addColorStop(1, 'rgba(20,27,42,0)');
+      g.fillStyle = dGrad;
+      g.fillRect(px - r, py - r, r * 2, r * 2);
+    }
+    const map = new THREE.CanvasTexture(c);
+    map.wrapS = map.wrapT = THREE.RepeatWrapping;
+    map.repeat.set(14, 2);
+    map.colorSpace = THREE.SRGBColorSpace;
+    const rough = new THREE.CanvasTexture(rc);
+    rough.wrapS = rough.wrapT = THREE.RepeatWrapping;
+    rough.repeat.set(14, 2);
+    return { map, rough };
+  }
+
+  // Soft volumetric vertical gradient texture for streetlamp cones (ZERO harsh circular edges!)
+  function makeSoftConeTexture() {
+    const c = document.createElement('canvas');
+    c.width = 128; c.height = 256;
+    const g = c.getContext('2d');
+    const grad = g.createLinearGradient(0, 0, 0, 256);
+    grad.addColorStop(0.0, 'rgba(255,244,196,0.55)');
+    grad.addColorStop(0.28, 'rgba(253,230,138,0.24)');
+    grad.addColorStop(0.75, 'rgba(253,230,138,0.06)');
+    grad.addColorStop(1.0, 'rgba(253,230,138,0.0)');
+    g.fillStyle = grad;
+    g.fillRect(0, 0, 128, 256);
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+  }
+  const softConeTex = makeSoftConeTexture();
+
+  // Soft golden puddle reflection glow decal under streetlamps
+  function makeGlowDiscTexture(innerRgba, outerRgba) {
+    const c = document.createElement('canvas');
+    c.width = 256; c.height = 256;
+    const g = c.getContext('2d');
+    const grad = g.createRadialGradient(128, 128, 4, 128, 128, 128);
+    grad.addColorStop(0, innerRgba);
+    grad.addColorStop(0.55, outerRgba);
+    grad.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = grad;
+    g.fillRect(0, 0, 256, 256);
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+  }
+  const warmPoolTex = makeGlowDiscTexture('rgba(253,224,132,0.34)', 'rgba(251,191,36,0.10)');
+
+  function makeRoofTileTexture() {
+    const c = document.createElement('canvas');
+    c.width = 256; c.height = 256;
+    const g = c.getContext('2d');
+    g.fillStyle = '#6c3428';
+    g.fillRect(0, 0, 256, 256);
+    for (let row = 0; row < 8; row++) {
+      const y = row * 32;
+      g.fillStyle = row % 2 === 0 ? '#7c3d2f' : '#653024';
+      g.fillRect(0, y, 256, 30);
+      g.fillStyle = 'rgba(20,8,5,0.45)';
+      g.fillRect(0, y + 28, 256, 4);
+      for (let col = 0; col < 8; col++) {
+        g.fillStyle = 'rgba(0,0,0,0.22)';
+        g.fillRect(col * 32 + (row % 2) * 16, y, 3, 30);
+      }
+    }
+    const tex = new THREE.CanvasTexture(c);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(3, 2);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+  }
+
+  function makeConcreteTexture() {
+    const c = document.createElement('canvas');
+    c.width = 256; c.height = 256;
+    const g = c.getContext('2d');
+    g.fillStyle = '#3b4252';
+    g.fillRect(0, 0, 256, 256);
+    for (let i = 0; i < 1800; i++) {
+      const v = 42 + Math.floor(rand() * 36);
+      g.fillStyle = `rgba(${v},${v + 5},${v + 12},0.55)`;
+      g.fillRect(rand() * 256, rand() * 256, 3 + rand() * 6, 3 + rand() * 6);
+    }
+    // Vertical damp streaks
+    for (let s = 0; s < 14; s++) {
+      g.fillStyle = 'rgba(12,16,24,0.28)';
+      g.fillRect(rand() * 256, 0, 4 + rand() * 10, 120 + rand() * 136);
+    }
+    const tex = new THREE.CanvasTexture(c);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(2, 2);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+  }
+
+  function makeWoodSignTexture(lines, bgHex = '#4a3525', textHex = '#f8fafc', borderHex = '#2a1c13', cw = 640, ch = 260) {
+    const c = document.createElement('canvas');
+    c.width = cw; c.height = ch;
+    const g = c.getContext('2d');
+    g.fillStyle = bgHex;
+    g.fillRect(0, 0, cw, ch);
+    for (let i = 0; i < Math.ceil(ch / 9); i++) {
+      g.fillStyle = i % 2 === 0 ? 'rgba(0,0,0,0.08)' : 'rgba(255,255,255,0.04)';
+      g.fillRect(0, i * 9, cw, 4);
+    }
+    g.strokeStyle = borderHex;
+    g.lineWidth = 14;
+    g.strokeRect(7, 7, cw - 14, ch - 14);
+    g.fillStyle = textHex;
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    const maxW = cw - 76;
+    const fitLine = (txt, baseSize) => {
+      let sz = baseSize;
+      g.font = `900 ${sz}px "Arial Rounded MT Bold", "Segoe UI", sans-serif`;
+      while (sz > 24 && g.measureText(txt).width > maxW) {
+        sz -= 2;
+        g.font = `900 ${sz}px "Arial Rounded MT Bold", "Segoe UI", sans-serif`;
+      }
+      return sz;
+    };
+    if (lines.length === 1) {
+      fitLine(lines[0], Math.round(ch * 0.44));
+      g.fillText(lines[0], cw / 2, ch * 0.52);
+    } else {
+      const sz = Math.min(fitLine(lines[0], Math.round(ch * 0.28)), fitLine(lines[1], Math.round(ch * 0.28)));
+      g.font = `900 ${sz}px "Arial Rounded MT Bold", "Segoe UI", sans-serif`;
+      g.fillText(lines[0], cw / 2, ch * 0.35);
+      g.fillText(lines[1], cw / 2, ch * 0.68);
+    }
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+  }
+
+  const asphaltTex = makeAsphaltTextures();
+  const roofTex = makeRoofTileTexture();
+  const concreteTex = makeConcreteTexture();
+
+  // === DYNAMIC SKY BACKDROP PLANE (FOLLOWS CAMERA, TRANSITIONS NIGHT -> GOLDEN SUNRISE) ===
+  const skyCanvas = document.createElement('canvas');
+  skyCanvas.width = 64; skyCanvas.height = 512;
+  const skyCtx = skyCanvas.getContext('2d');
+  const skyTex = new THREE.CanvasTexture(skyCanvas);
+  skyTex.colorSpace = THREE.SRGBColorSpace;
+  const skyDome = new THREE.Mesh(
+    new THREE.PlaneGeometry(240, 140),
+    new THREE.MeshBasicMaterial({ map: skyTex, fog: false, depthWrite: false })
+  );
+  skyDome.position.set(20, 26, -42);
+  scene.add(skyDome);
+
+  // Glowing 3D Sunrise Orb + Soft Golden Halo + Warm God-Rays
+  const sunGroup = new THREE.Group();
+  const sunOrb = new THREE.Mesh(
+    new THREE.SphereGeometry(4.4, 32, 32),
+    new THREE.MeshBasicMaterial({ color: 0xfff8dc, fog: false })
+  );
+  sunGroup.add(sunOrb);
+  const sunHaloCanvas = document.createElement('canvas');
+  sunHaloCanvas.width = 256; sunHaloCanvas.height = 256;
+  const shg = sunHaloCanvas.getContext('2d');
+  const shGrad = shg.createRadialGradient(128, 128, 10, 128, 128, 128);
+  shGrad.addColorStop(0, 'rgba(255,248,210,0.96)');
+  shGrad.addColorStop(0.28, 'rgba(253,210,126,0.68)');
+  shGrad.addColorStop(0.62, 'rgba(249,154,116,0.28)');
+  shGrad.addColorStop(1, 'rgba(253,186,116,0)');
+  shg.fillStyle = shGrad;
+  shg.fillRect(0, 0, 256, 256);
+  const sunHalo = new THREE.Mesh(
+    new THREE.PlaneGeometry(46, 46),
+    new THREE.MeshBasicMaterial({
+      map: new THREE.CanvasTexture(sunHaloCanvas),
+      transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false
+    })
+  );
+  sunGroup.add(sunHalo);
+  sunGroup.position.set(44, 6, -34);
+  scene.add(sunGroup);
+
+  function updateSkyCanvas(dawn) {
+    const lc = (a, b) => `rgb(${Math.round(lerp(a[0], b[0], dawn))},${Math.round(lerp(a[1], b[1], dawn))},${Math.round(lerp(a[2], b[2], dawn))})`;
+    const grad = skyCtx.createLinearGradient(0, 0, 0, 512);
+    grad.addColorStop(0, lc([14, 21, 40], [52, 40, 88]));
+    grad.addColorStop(0.42, lc([24, 35, 58], [176, 92, 102]));
+    grad.addColorStop(0.74, lc([38, 50, 76], [244, 168, 108]));
+    grad.addColorStop(1, lc([28, 36, 56], [255, 228, 162]));
+    skyCtx.fillStyle = grad;
+    skyCtx.fillRect(0, 0, 64, 512);
+    skyTex.needsUpdate = true;
+  }
+
+  // === LIGHTING ===
+  const hemiLight = new THREE.HemisphereLight(0x5b6e8c, 0x1c253b, 0.80);
+  scene.add(hemiLight);
+
+  const mainDirLight = new THREE.DirectionalLight(0x93c5fd, 0.95);
+  mainDirLight.position.set(16, 22, 14);
+  mainDirLight.castShadow = true;
+  mainDirLight.shadow.mapSize.set(2048, 2048);
+  mainDirLight.shadow.camera.near = 2;
+  mainDirLight.shadow.camera.far = 75;
+  mainDirLight.shadow.camera.left = -22;
+  mainDirLight.shadow.camera.right = 22;
+  mainDirLight.shadow.camera.top = 18;
+  mainDirLight.shadow.camera.bottom = -10;
+  mainDirLight.shadow.bias = -0.0005;
+  scene.add(mainDirLight);
+  scene.add(mainDirLight.target);
+
+  const rimLight = new THREE.DirectionalLight(0xfde68a, 0.35);
+  rimLight.position.set(18, 9, -12);
+  scene.add(rimLight);
+
+  // === WORLD GEOMETRY ===
+  // World coordinate system: X along street [-8 .. 54], Y up (ground = 0), Z depth (-10 bg .. +4 fg)
+  // Ravine sits at X in [21.0 .. 25.4]
+  const RAVINE_L = 21.0;
+  const RAVINE_R = 25.4;
+
+  const roadMat = new THREE.MeshStandardMaterial({
+    map: asphaltTex.map,
+    roughnessMap: asphaltTex.rough,
+    roughness: 0.72,
+    metalness: 0.14,
+  });
+
+  // Left wet street [-12 .. RAVINE_L]
+  const leftRoadW = RAVINE_L + 12;
+  const leftRoad = new THREE.Mesh(new THREE.BoxGeometry(leftRoadW, 0.8, 12), roadMat);
+  leftRoad.position.set(-12 + leftRoadW / 2, -0.4, -1.5);
+  leftRoad.receiveShadow = true;
+  scene.add(leftRoad);
+
+  // Right street & meadow transition [RAVINE_R .. 60]
+  const rightRoadW = 60 - RAVINE_R;
+  const rightRoad = new THREE.Mesh(new THREE.BoxGeometry(rightRoadW, 0.8, 12), roadMat);
+  rightRoad.position.set(RAVINE_R + rightRoadW / 2, -0.4, -1.5);
+  rightRoad.receiveShadow = true;
+  scene.add(rightRoad);
+
+  // Raised concrete sidewalk curb along back of street
+  const curbMat = new THREE.MeshStandardMaterial({ map: concreteTex, roughness: 0.85 });
+  const curbL = new THREE.Mesh(new THREE.BoxGeometry(leftRoadW, 0.24, 3.8), curbMat);
+  curbL.position.set(-12 + leftRoadW / 2, 0.12, -3.9);
+  curbL.receiveShadow = true;
+  scene.add(curbL);
+
+  // Lush 3D Meadow hill terrain on the right side (X >= 33)
+  const meadowMat = new THREE.MeshStandardMaterial({ color: 0x264b34, roughness: 0.92 });
+  const meadowGround = new THREE.Mesh(new THREE.BoxGeometry(30, 0.85, 22), meadowMat);
+  meadowGround.position.set(47.5, -0.36, -2.0);
+  meadowGround.receiveShadow = true;
+  scene.add(meadowGround);
+
+  // Rolling distant 3D twilight/sunrise hills
+  const hillMat = new THREE.MeshStandardMaterial({ color: 0x1e253b, roughness: 0.95 });
+  for (let i = 0; i < 9; i++) {
+    const hm = new THREE.Mesh(new THREE.SphereGeometry(11 + (i % 3) * 4, 24, 16), hillMat);
+    hm.scale.set(1.6, 0.55, 0.8);
+    hm.position.set(-6 + i * 9.5, -1.6, -22 - (i % 2) * 5);
+    scene.add(hm);
+  }
+
+  // === DEEP 3D CONCRETE RAVINE + BROKEN WOODEN BRIDGE ===
+  const wallMat = new THREE.MeshStandardMaterial({ map: concreteTex, roughness: 0.88 });
+  const ravWallL = new THREE.Mesh(new THREE.BoxGeometry(0.65, 11, 14), wallMat);
+  ravWallL.position.set(RAVINE_L - 0.32, -5.5, -1.5);
+  ravWallL.receiveShadow = true;
+  scene.add(ravWallL);
+
+  const ravWallR = new THREE.Mesh(new THREE.BoxGeometry(0.65, 11, 14), wallMat);
+  ravWallR.position.set(RAVINE_R + 0.32, -5.5, -1.5);
+  ravWallR.receiveShadow = true;
+  scene.add(ravWallR);
+
+  // Concrete lip caps on both sides of the ravine
+  const lipL = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.24, 14), new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.78 }));
+  lipL.position.set(RAVINE_L - 0.32, 0.08, -1.5);
+  lipL.receiveShadow = true;
+  scene.add(lipL);
+  const lipR = lipL.clone();
+  lipR.position.set(RAVINE_R + 0.32, 0.08, -1.5);
+  scene.add(lipR);
+
+  // Dark ravine abyss floor
+  const ravBottom = new THREE.Mesh(new THREE.PlaneGeometry(RAVINE_R - RAVINE_L + 1, 16), new THREE.MeshBasicMaterial({ color: 0x04070e }));
+  ravBottom.rotation.x = -Math.PI / 2;
+  ravBottom.position.set((RAVINE_L + RAVINE_R) / 2, -9.5, -1.5);
+  scene.add(ravBottom);
+
+  // Detailed Weathered Wooden Footbridge (posts, sagging guide ropes, cross-slats, bolts, & falling wood debris!)
+  const plankMat = new THREE.MeshStandardMaterial({ color: 0x6b4428, roughness: 0.86 });
+  const beamMat = new THREE.MeshStandardMaterial({ color: 0x4b2f1c, roughness: 0.90 });
+  const ropeMat = new THREE.MeshStandardMaterial({ color: 0x9a7b56, roughness: 0.92 });
+  const boltMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.5, metalness: 0.55 });
+
+  // 4 weathered wooden bridge posts on both sides of the ravine (offset wide in Z so they never block cliff rescue!)
+  [[RAVINE_L - 0.18, -0.95], [RAVINE_L - 0.18, 1.15], [RAVINE_R + 0.18, -0.95], [RAVINE_R + 0.18, 1.15]].forEach(([bx, bz]) => {
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.10, 1.38, 10), beamMat);
+    post.position.set(bx, 0.69, bz); post.castShadow = true; scene.add(post);
+    const cap = new THREE.Mesh(new THREE.SphereGeometry(0.095, 10, 8), beamMat);
+    cap.position.set(bx, 1.38, bz); scene.add(cap);
+  });
+
+  // Curved sagging hemp handrail ropes (split left/right so they snap dramatically at t = 25.0s!)
+  const ropePivotL = new THREE.Group();
+  ropePivotL.position.set(RAVINE_L - 0.18, 1.24, 0);
+  const ropePivotR = new THREE.Group();
+  ropePivotR.position.set(RAVINE_R + 0.18, 1.24, 0);
+  [-0.95, 1.15].forEach((rz) => {
+    const cL = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0, 0, rz),
+      new THREE.Vector3(1.15, -0.22, rz),
+      new THREE.Vector3(2.38, -0.32, rz),
+    ]);
+    ropePivotL.add(new THREE.Mesh(new THREE.TubeGeometry(cL, 14, 0.028, 6, false), ropeMat));
+    const cR = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0, 0, rz),
+      new THREE.Vector3(-1.15, -0.22, rz),
+      new THREE.Vector3(-2.38, -0.32, rz),
+    ]);
+    ropePivotR.add(new THREE.Mesh(new THREE.TubeGeometry(cR, 14, 0.028, 6, false), ropeMat));
+  });
+  scene.add(ropePivotL);
+  scene.add(ropePivotR);
+
+  // Two hinged wooden plank bridge halves with longitudinal beams, cross-slats, & iron bolts
+  const plankPivotL = new THREE.Group();
+  plankPivotL.position.set(RAVINE_L - 0.1, 0.08, 0.0);
+  [-0.55, 0.55].forEach((bz) => {
+    const beam = new THREE.Mesh(new THREE.BoxGeometry(2.38, 0.11, 0.14), beamMat);
+    beam.position.set(1.16, -0.05, bz); plankPivotL.add(beam);
+  });
+  for (let s = 0; s < 5; s++) {
+    const slat = new THREE.Mesh(new THREE.BoxGeometry(0.40, 0.085, 1.56), plankMat);
+    slat.position.set(0.26 + s * 0.46, 0.03, 0);
+    slat.castShadow = true; slat.receiveShadow = true;
+    plankPivotL.add(slat);
+    [-0.55, 0.55].forEach((bz) => {
+      const bolt = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, 0.02, 8), boltMat);
+      bolt.position.set(0.26 + s * 0.46, 0.075, bz); plankPivotL.add(bolt);
+    });
+  }
+  scene.add(plankPivotL);
+
+  const plankPivotR = new THREE.Group();
+  plankPivotR.position.set(RAVINE_R + 0.1, 0.08, 0.0);
+  [-0.55, 0.55].forEach((bz) => {
+    const beam = new THREE.Mesh(new THREE.BoxGeometry(2.38, 0.11, 0.14), beamMat);
+    beam.position.set(-1.16, -0.05, bz); plankPivotR.add(beam);
+  });
+  for (let s = 0; s < 5; s++) {
+    const slat = new THREE.Mesh(new THREE.BoxGeometry(0.40, 0.085, 1.56), plankMat);
+    slat.position.set(-0.26 - s * 0.46, 0.03, 0);
+    slat.castShadow = true; slat.receiveShadow = true;
+    plankPivotR.add(slat);
+    [-0.55, 0.55].forEach((bz) => {
+      const bolt = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, 0.02, 8), boltMat);
+      bolt.position.set(-0.26 - s * 0.46, 0.075, bz); plankPivotR.add(bolt);
+    });
+  }
+  scene.add(plankPivotR);
+
+  // Falling wood splinters & dust chips during bridge creak (t = 22.8..25s) & bridge snap (t >= 25.0s)!
+  const debrisCount = 22;
+  const debrisMesh = new THREE.InstancedMesh(new THREE.BoxGeometry(0.28, 0.05, 0.12), plankMat, debrisCount);
+  const debrisData = Array.from({ length: debrisCount }, (_, idx) => ({
+    x: (RAVINE_L + RAVINE_R) * 0.5 + (rand() - 0.5) * 1.4,
+    z: (rand() - 0.5) * 1.3,
+    vx: (rand() - 0.5) * 2.2,
+    vy: idx < 8 ? -0.5 : (0.8 + rand() * 2.2),
+    rotSpd: (rand() - 0.5) * 8.0,
+    early: idx < 8,
+    delay: idx < 8 ? (idx * 0.26) : (rand() * 0.18),
+    sc: idx < 8 ? 0.35 : (0.75 + rand() * 0.65),
+  }));
+  debrisMesh.visible = false;
+  scene.add(debrisMesh);
+
+  // Warm golden glow orb + ring at exact hand-clasp contact point during cliff rescue (t = 29.1..30.6s)!
+  const rescueGlowMat = new THREE.MeshBasicMaterial({
+    map: warmPoolTex, color: 0xfef08a, transparent: true, opacity: 0,
+    blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide
+  });
+  const rescueGlow = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 2.6), rescueGlowMat);
+  rescueGlow.visible = false;
+  scene.add(rescueGlow);
+
+  // === DETAILED 3D INDONESIAN HOUSES ===
+  function addIndonesianHouse(x, z, w, h, d, lit = true, hasScooter = false) {
+    const grp = new THREE.Group();
+    grp.position.set(x, 0.24, z);
+
+    // Main stucco body
+    const wall = new THREE.Mesh(
+      new THREE.BoxGeometry(w, h, d),
+      new THREE.MeshStandardMaterial({ color: 0xd8d2c7, roughness: 0.90 })
+    );
+    wall.position.y = h / 2;
+    wall.castShadow = true; wall.receiveShadow = true;
+    grp.add(wall);
+
+    // Dark base plinth
+    const plinth = new THREE.Mesh(
+      new THREE.BoxGeometry(w + 0.12, 0.42, d + 0.12),
+      new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.88 })
+    );
+    plinth.position.y = 0.21;
+    grp.add(plinth);
+
+    // Pitched 3D Terracotta Roof (4-sided pyramid/hip roof!)
+    const roof = new THREE.Mesh(
+      new THREE.ConeGeometry(Math.max(w, d) * 0.78, 2.1, 4),
+      new THREE.MeshStandardMaterial({ map: roofTex, roughness: 0.82 })
+    );
+    roof.rotation.y = Math.PI / 4;
+    roof.scale.set(w / Math.max(w, d) * 1.08, 1, d / Math.max(w, d) * 1.08);
+    roof.position.y = h + 1.0;
+    roof.castShadow = true;
+    grp.add(roof);
+
+    // Recessed wooden front door
+    const door = new THREE.Mesh(
+      new THREE.BoxGeometry(1.05, 2.25, 0.14),
+      new THREE.MeshStandardMaterial({ color: 0x4a2f21, roughness: 0.76 })
+    );
+    door.position.set(w * 0.22, 1.15, d / 2 + 0.02);
+    grp.add(door);
+    const doorFrame = new THREE.Mesh(
+      new THREE.BoxGeometry(1.22, 2.38, 0.08),
+      new THREE.MeshStandardMaterial({ color: 0x2d1c13, roughness: 0.8 })
+    );
+    doorFrame.position.set(w * 0.22, 1.19, d / 2 - 0.01);
+    grp.add(doorFrame);
+
+    // Glowing mullioned window + warm PointLight spill
+    const winW = 1.45, winH = 1.25;
+    const winMat = lit
+      ? new THREE.MeshStandardMaterial({ color: 0xfde68a, emissive: 0xf59e0b, emissiveIntensity: 1.55, roughness: 0.2 })
+      : new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.35 });
+    const winPane = new THREE.Mesh(new THREE.BoxGeometry(winW, winH, 0.08), winMat);
+    winPane.position.set(-w * 0.22, 1.85, d / 2 + 0.03);
+    grp.add(winPane);
+
+    // Wooden window muntins (cross bars)
+    const frameMat = new THREE.MeshStandardMaterial({ color: 0x3b2519, roughness: 0.82 });
+    const barV = new THREE.Mesh(new THREE.BoxGeometry(0.08, winH + 0.12, 0.14), frameMat);
+    barV.position.set(-w * 0.22, 1.85, d / 2 + 0.05);
+    grp.add(barV);
+    const barH = new THREE.Mesh(new THREE.BoxGeometry(winW + 0.12, 0.08, 0.14), frameMat);
+    barH.position.set(-w * 0.22, 1.85, d / 2 + 0.05);
+    grp.add(barH);
+
+    if (lit) {
+      const winLight = new THREE.PointLight(0xfbbf24, 3.8, 7.5, 1.6);
+      winLight.position.set(-w * 0.22, 1.85, d / 2 + 0.85);
+      grp.add(winLight);
+    }
+
+    // Parked 3D red scooter in front of house (organic curved handlebars & rounded fairing!)
+    if (hasScooter) {
+      const sc = new THREE.Group();
+      sc.position.set(-w * 0.28, 0, d / 2 + 0.72);
+      sc.rotation.y = 0.25;
+      const bodyMat = new THREE.MeshStandardMaterial({ color: 0xb91c1c, roughness: 0.36, metalness: 0.28 });
+      const tireMat = new THREE.MeshStandardMaterial({ color: 0x222632, roughness: 0.85 });
+      const w1 = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.09, 12, 24), tireMat);
+      w1.position.set(-0.55, 0.32, 0); sc.add(w1);
+      const w2 = w1.clone(); w2.position.set(0.55, 0.32, 0); sc.add(w2);
+      const cowl = new THREE.Mesh(new THREE.CapsuleGeometry(0.22, 0.78, 10, 16), bodyMat);
+      cowl.rotation.z = Math.PI / 2; cowl.position.set(-0.02, 0.62, 0); cowl.castShadow = true; sc.add(cowl);
+      const handleCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(0.42, 0.56, 0),
+        new THREE.Vector3(0.48, 1.04, 0),
+        new THREE.Vector3(0.44, 1.24, 0.28),
+      ]);
+      const handleTube = new THREE.Mesh(new THREE.TubeGeometry(handleCurve, 14, 0.045, 8, false), bodyMat);
+      sc.add(handleTube);
+      const seat = new THREE.Mesh(new THREE.CapsuleGeometry(0.14, 0.44, 8, 14), new THREE.MeshStandardMaterial({ color: 0x2d3240, roughness: 0.8 }));
+      seat.rotation.z = Math.PI / 2; seat.position.set(-0.22, 0.88, 0); sc.add(seat);
+      grp.add(sc);
+    }
+
+    scene.add(grp);
+  }
+
+  addIndonesianHouse(2.2, -5.2, 5.2, 3.8, 3.6, true, true);
+  addIndonesianHouse(15.2, -5.2, 5.0, 3.6, 3.6, true, false);
+
+  // === 3D HALTE / SHELTER "BERHENTI AJA" WITH 2 SEATED 3D NPCs ===
+  const halte = new THREE.Group();
+  halte.position.set(9.4, 0.24, -4.1);
+  const steelMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.55, metalness: 0.35 });
+  // Pillars
+  [-2.5, 2.5].forEach((px) => {
+    const pil = new THREE.Mesh(new THREE.BoxGeometry(0.2, 3.2, 0.2), steelMat);
+    pil.position.set(px, 1.6, 0.9); pil.castShadow = true; halte.add(pil);
+    const pilB = pil.clone(); pilB.position.set(px, 1.6, -0.9); halte.add(pilB);
+  });
+  // Back shelter wall & notice board
+  const hBack = new THREE.Mesh(new THREE.BoxGeometry(5.2, 2.7, 0.14), new THREE.MeshStandardMaterial({ color: 0x273244, roughness: 0.82 }));
+  hBack.position.set(0, 1.38, -0.9); hBack.receiveShadow = true; halte.add(hBack);
+  const board = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.15, 0.08), new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.78 }));
+  board.position.set(-1.35, 1.68, -0.8); halte.add(board);
+  // Bench
+  const bench = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.14, 0.72), new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.75 }));
+  bench.position.set(0.2, 0.65, -0.35); bench.castShadow = true; halte.add(bench);
+  // Fascia roof + crisp proportional 3D sign "BERHENTI AJA" mounted ABOVE fascia (zero overlap/squashing!)
+  const hRoof = new THREE.Mesh(new THREE.BoxGeometry(5.8, 0.22, 2.3), steelMat);
+  hRoof.position.set(0, 3.24, 0); hRoof.castShadow = true; halte.add(hRoof);
+  const halteSignTex = makeWoodSignTexture(['BERHENTI AJA'], '#1e293b', '#f8fafc', '#64748b', 1024, 210);
+  const halteSign = new THREE.Mesh(
+    new THREE.BoxGeometry(4.8, 0.96, 0.18),
+    new THREE.MeshStandardMaterial({ map: halteSignTex, emissive: 0x334155, emissiveIntensity: 0.48, roughness: 0.42 })
+  );
+  halteSign.position.set(0, 3.84, 1.06);
+  halte.add(halteSign);
+  const halteLight = new THREE.PointLight(0xe0f2fe, 3.6, 8.5, 1.5);
+  halteLight.position.set(0, 2.85, 0.2);
+  halte.add(halteLight);
+  scene.add(halte);
+
+  // === 3D VOLUMETRIC STREETLAMPS (SOFT GRADIENT BEAMS + ORGANIC GOOSENECK + WARM PUDDLE POOL!) ===
+  const lampCones = [];
+  const lampLights = [];
+  const lampPools = [];
+  const lampShadeGeo = new THREE.LatheGeometry([
+    new THREE.Vector2(0.06, 0.22),
+    new THREE.Vector2(0.24, 0.12),
+    new THREE.Vector2(0.36, 0.0),
+  ], 18);
+  function addStreetlamp(x, z = -2.35) {
+    const g = new THREE.Group();
+    g.position.set(x, 0, z);
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.13, 6.2, 14), new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.68 }));
+    pole.position.y = 3.1; pole.castShadow = true; g.add(pole);
+    // Indonesian yellow/charcoal hazard stripes
+    for (let i = 0; i < 4; i++) {
+      const band = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.115, 0.118, 0.26, 14),
+        new THREE.MeshStandardMaterial({ color: i % 2 === 0 ? 0xfacc15 : 0x222c42, roughness: 0.58 })
+      );
+      band.position.y = 1.65 + i * 0.26;
+      g.add(band);
+    }
+    const armCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0, 5.95, 0),
+      new THREE.Vector3(0.45, 6.32, 0.35),
+      new THREE.Vector3(1.08, 6.08, 0.78),
+    ]);
+    const arm = new THREE.Mesh(new THREE.TubeGeometry(armCurve, 16, 0.055, 8, false), steelMat);
+    g.add(arm);
+    const shade = new THREE.Mesh(lampShadeGeo, steelMat);
+    shade.position.set(1.08, 5.92, 0.78);
+    g.add(shade);
+    const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.17, 14, 14), new THREE.MeshBasicMaterial({ color: 0xfffbeb }));
+    bulb.position.set(1.08, 5.90, 0.78); g.add(bulb);
+
+    const pt = new THREE.PointLight(0xfde68a, 8.8, 14, 1.45);
+    pt.position.set(1.08, 5.65, 0.85);
+    g.add(pt);
+    lampLights.push(pt);
+
+    // Ultra-soft gradient volumetric cone (ZERO hard circles or sharp geometric rims!)
+    const coneMat = new THREE.MeshBasicMaterial({
+      map: softConeTex, color: 0xfde68a, transparent: true, opacity: 0.42,
+      blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide
+    });
+    const cone = new THREE.Mesh(new THREE.ConeGeometry(2.7, 5.85, 28, 1, true), coneMat);
+    cone.position.set(1.08, 2.98, 0.78);
+    g.add(cone);
+    lampCones.push(coneMat);
+
+    // Soft warm amber reflection glow on wet road beneath lamp
+    const poolMat = new THREE.MeshBasicMaterial({
+      map: warmPoolTex, transparent: true, opacity: 0.62,
+      blending: THREE.AdditiveBlending, depthWrite: false
+    });
+    const pool = new THREE.Mesh(new THREE.PlaneGeometry(4.8, 3.6), poolMat);
+    pool.rotation.x = -Math.PI / 2;
+    pool.position.set(1.08, 0.02, 1.35);
+    g.add(pool);
+    lampPools.push(poolMat);
+
+    scene.add(g);
+  }
+
+  [4.8, 12.6, 19.6, 27.6, 33.4].forEach((lx) => addStreetlamp(lx));
+
+  // === 3D WOODEN METAPHOR SIGN "PERCUMA COBA LAGI" ===
+  function addWoodSign3D(x, z, lines, rotY = -0.18) {
+    const g = new THREE.Group();
+    g.position.set(x, 0, z);
+    g.rotation.y = rotY;
+    const postMat = new THREE.MeshStandardMaterial({ color: 0x3b2619, roughness: 0.9 });
+    [-1.2, 1.2].forEach((px) => {
+      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.105, 3.0, 10), postMat);
+      post.position.set(px, 1.5, 0); post.castShadow = true; g.add(post);
+    });
+    const signTex = makeWoodSignTexture(lines, '#4b3423', '#f8fafc', '#26180f', 680, 290);
+    const boardMesh = new THREE.Mesh(
+      new THREE.BoxGeometry(3.6, 1.55, 0.16),
+      new THREE.MeshStandardMaterial({ map: signTex, roughness: 0.74 })
+    );
+    boardMesh.position.set(0, 2.75, 0.05);
+    boardMesh.castShadow = true;
+    g.add(boardMesh);
+    scene.add(g);
+  }
+  addWoodSign3D(18.6, -2.5, ['PERCUMA', 'COBA LAGI'], -0.22);
+
+  // === ORGANIC PIXAR-STYLE 3D TREES (LATHE TRUNKS + SMOOTH LUSH FOLIAGE CLOUDS!) ===
+  const treeList = [];
+  const trunkLatheGeo = new THREE.LatheGeometry([
+    new THREE.Vector2(0.38, 0.0),
+    new THREE.Vector2(0.28, 0.9),
+    new THREE.Vector2(0.21, 2.3),
+    new THREE.Vector2(0.16, 3.45),
+  ], 14);
+  function addTree3D(x, z, scale = 1.0, isMeadow = false) {
+    const g = new THREE.Group();
+    g.position.set(x, 0, z);
+    g.scale.setScalar(scale);
+
+    const trunk = new THREE.Mesh(
+      trunkLatheGeo,
+      new THREE.MeshStandardMaterial({ color: 0x452d20, roughness: 0.90 })
+    );
+    trunk.castShadow = true; g.add(trunk);
+
+    const crown = new THREE.Group();
+    crown.position.y = 3.55;
+    const baseHex = isMeadow ? 0x2f6b41 : 0x20383e;
+    const hiHex = isMeadow ? 0x529456 : 0x304d54;
+    const puffOffsets = [
+      [0, 0.65, 0, 1.48], [-1.08, 0.15, 0.25, 1.12], [1.08, 0.12, -0.2, 1.16],
+      [0.32, 1.15, 0.35, 1.02], [-0.55, 0.98, -0.4, 0.98], [0.72, -0.22, 0.55, 0.95],
+      [-0.75, -0.18, -0.5, 0.92], [0, 0.22, 0.85, 0.96], [0.1, 0.32, -0.85, 0.94],
+    ];
+    puffOffsets.forEach(([px, py, pz, r], idx) => {
+      const m = new THREE.Mesh(
+        new THREE.SphereGeometry(r, 18, 14),
+        new THREE.MeshStandardMaterial({ color: idx % 2 === 0 ? baseHex : hiHex, roughness: 0.84 })
+      );
+      m.position.set(px, py, pz);
+      m.scale.set(1.06, 0.92, 1.04);
+      m.castShadow = true;
+      crown.add(m);
+    });
+    g.add(crown);
+    scene.add(g);
+    treeList.push({ crown, phase: x * 0.4 });
+  }
+
+  addTree3D(-1.5, -5.0, 1.05, false);
+  addTree3D(6.2, -5.8, 0.95, false);
+  addTree3D(29.8, -4.6, 1.12, true);
+  addTree3D(35.8, -5.2, 1.25, true);
+  addTree3D(40.2, -3.8, 1.18, true);
+  addTree3D(45.6, -4.8, 1.32, true);
+  addTree3D(50.2, -3.5, 1.15, true);
+
+  // === 3D SUNRISE WILDFLOWER MEADOW (ORGANIC CURVED STEMS + MULTI-PETAL BLOSSOMS!) ===
+  const flowerGroup = new THREE.Group();
+  const flowerPalette = [0xfffbeb, 0xfde047, 0xfb7185, 0xc4b5fd, 0x93c5fd, 0xfda4af];
+  const stemMat = new THREE.MeshStandardMaterial({ color: 0x3b7a49, roughness: 0.84 });
+  const centerMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0xf59e0b, emissiveIntensity: 0.25, roughness: 0.5 });
+  const petalMats = flowerPalette.map((hex) => new THREE.MeshStandardMaterial({ color: hex, emissive: hex, emissiveIntensity: 0.18, roughness: 0.50 }));
+  const petalSphereGeo = new THREE.SphereGeometry(0.068, 10, 8);
+  const centerSphereGeo = new THREE.SphereGeometry(0.048, 8, 8);
+  const flowers = [];
+
+  for (let i = 0; i < 190; i++) {
+    const fx = 34.5 + rand() * 19.5;
+    const fz = -4.2 + rand() * 8.4;
+    const fh = 0.42 + rand() * 0.64;
+    const fg = new THREE.Group();
+    fg.position.set(fx, 0.02, fz);
+
+    const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.028, fh, 6), stemMat);
+    stem.position.y = fh / 2;
+    fg.add(stem);
+
+    const bloom = new THREE.Group();
+    bloom.position.y = fh;
+    const pMat = petalMats[i % petalMats.length];
+    const pCount = 5;
+    for (let k = 0; k < pCount; k++) {
+      const ang = (k / pCount) * Math.PI * 2;
+      const pet = new THREE.Mesh(petalSphereGeo, pMat);
+      pet.scale.set(1.25, 0.52, 0.92);
+      pet.position.set(Math.cos(ang) * 0.075, 0, Math.sin(ang) * 0.075);
+      pet.rotation.y = -ang;
+      bloom.add(pet);
+    }
+    const core = new THREE.Mesh(centerSphereGeo, centerMat);
+    core.position.y = 0.022;
+    bloom.add(core);
+    fg.add(bloom);
+
+    flowerGroup.add(fg);
+    flowers.push({ fg, phase: rand() * Math.PI * 2 });
+  }
+  scene.add(flowerGroup);
+
+  // === LIVING 3D ATMOSPHERIC PARTICLES (THREE.Points WITH SOFT ROUND BOKEH — ZERO SHARP SQUARES!) ===
+  const bokehSpriteTex = makeGlowDiscTexture('rgba(255,252,235,0.95)', 'rgba(253,224,132,0.32)');
+  const atmoCount = 220;
+  const atmoPos = new Float32Array(atmoCount * 3);
+  const atmoSeed = [];
+  for (let i = 0; i < atmoCount; i++) {
+    const ax = -4 + rand() * 62;
+    const ay = 0.4 + rand() * 8.5;
+    const az = -6 + rand() * 11.5;
+    atmoPos[i * 3] = ax; atmoPos[i * 3 + 1] = ay; atmoPos[i * 3 + 2] = az;
+    atmoSeed.push({ x: ax, y: ay, z: az, ph: rand() * Math.PI * 2 });
+  }
+  const atmoGeo = new THREE.BufferGeometry();
+  atmoGeo.setAttribute('position', new THREE.BufferAttribute(atmoPos, 3));
+  const atmoMat = new THREE.PointsMaterial({
+    map: bokehSpriteTex, color: 0xdbeafe, size: 0.24, transparent: true, opacity: 0.42,
+    blending: THREE.AdditiveBlending, depthWrite: false
+  });
+  const atmoPoints = new THREE.Points(atmoGeo, atmoMat);
+  scene.add(atmoPoints);
+
+  // === ARTICULATED 3D CHARACTER BUILDER (ORGANIC LATHE TORSO, CURVED STRAPS, SCULPTED PIXAR HEAD) ===
+  const torsoLatheGeo = new THREE.LatheGeometry([
+    new THREE.Vector2(0.18, 0.0),
+    new THREE.Vector2(0.28, 0.14),
+    new THREE.Vector2(0.27, 0.52),
+    new THREE.Vector2(0.24, 0.78),
+    new THREE.Vector2(0.14, 0.90),
+  ], 20);
+  const packLatheGeo = new THREE.LatheGeometry([
+    new THREE.Vector2(0.08, -0.28),
+    new THREE.Vector2(0.21, -0.22),
+    new THREE.Vector2(0.22, 0.16),
+    new THREE.Vector2(0.16, 0.28),
+    new THREE.Vector2(0.04, 0.31),
+  ], 16);
+
+  function createArticulatedCharacter3D({ jacketHex, pantsHex, shoeHex, bagHex = null, isFemale = false }) {
+    const root = new THREE.Group();
+    const skinMat = new THREE.MeshStandardMaterial({ color: 0xe9bc9d, roughness: 0.58 });
+    const hairMat = new THREE.MeshStandardMaterial({ color: 0x221d1a, roughness: 0.70 });
+    const jacketMat = new THREE.MeshStandardMaterial({ color: jacketHex, roughness: 0.65 });
+    const pantsMat = new THREE.MeshStandardMaterial({ color: pantsHex, roughness: 0.75 });
+    const shoeMat = new THREE.MeshStandardMaterial({ color: shoeHex, roughness: 0.50 });
+    const darkMat = new THREE.MeshStandardMaterial({ color: 0x1f2937, roughness: 0.45 });
+
+    const hips = new THREE.Group();
+    hips.position.y = 1.05;
+    root.add(hips);
+
+    // Torso pivot
+    const torso = new THREE.Group();
+    hips.add(torso);
+
+    const chest = new THREE.Mesh(torsoLatheGeo, jacketMat);
+    chest.scale.set(1.02, 1.02, 0.86);
+    chest.castShadow = true;
+    torso.add(chest);
+
+    // Collar / scarf accent
+    const collar = new THREE.Mesh(
+      new THREE.TorusGeometry(0.19, 0.068, 12, 22),
+      new THREE.MeshStandardMaterial({ color: isFemale ? 0xfef3c7 : 0x94a3b8, roughness: 0.72 })
+    );
+    collar.rotation.x = Math.PI / 2;
+    collar.position.y = 0.88;
+    torso.add(collar);
+
+    // Sculpted Organic 3D Backpack + Curved Shoulder Straps (protagonist)
+    let backpack = null;
+    if (bagHex !== null) {
+      backpack = new THREE.Group();
+      backpack.position.set(-0.29, 0.50, 0);
+      const bagMat = new THREE.MeshStandardMaterial({ color: bagHex, roughness: 0.68 });
+      const packMain = new THREE.Mesh(packLatheGeo, bagMat);
+      packMain.scale.set(0.88, 1.04, 1.15);
+      packMain.castShadow = true;
+      backpack.add(packMain);
+      const pocket = new THREE.Mesh(new THREE.CapsuleGeometry(0.11, 0.14, 8, 12), new THREE.MeshStandardMaterial({ color: 0xb45309, roughness: 0.66 }));
+      pocket.rotation.x = Math.PI / 2; pocket.position.set(-0.15, -0.06, 0);
+      backpack.add(pocket);
+      [-0.16, 0.16].forEach((sz) => {
+        const strapCurve = new THREE.CatmullRomCurve3([
+          new THREE.Vector3(0.06, 0.24, sz),
+          new THREE.Vector3(0.28, 0.34, sz * 1.12),
+          new THREE.Vector3(0.32, -0.14, sz * 1.05),
+        ]);
+        const strap = new THREE.Mesh(new THREE.TubeGeometry(strapCurve, 12, 0.026, 6, false), new THREE.MeshStandardMaterial({ color: 0x7c2d12, roughness: 0.78 }));
+        backpack.add(strap);
+      });
+      torso.add(backpack);
+    }
+
+    // Head pivot (cute Pixar-like proportions with ears + expressive eyes)
+    const head = new THREE.Group();
+    head.position.set(0.02, 1.08, 0);
+    torso.add(head);
+
+    const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.11, 0.18, 12), skinMat);
+    neck.position.y = -0.10;
+    head.add(neck);
+
+    const skull = new THREE.Mesh(new THREE.SphereGeometry(0.26, 24, 22), skinMat);
+    skull.scale.set(1.04, 1.06, 0.96);
+    skull.position.y = 0.15;
+    skull.castShadow = true;
+    head.add(skull);
+
+    // Subtle sculpted ears + nose
+    [-0.23, 0.23].forEach((ez) => {
+      const ear = new THREE.Mesh(new THREE.SphereGeometry(0.052, 10, 10), skinMat);
+      ear.position.set(-0.02, 0.14, ez);
+      head.add(ear);
+    });
+    const nose = new THREE.Mesh(new THREE.SphereGeometry(0.036, 10, 10), skinMat);
+    nose.position.set(0.265, 0.12, 0);
+    head.add(nose);
+
+    // Sculpted 3D hair cap + bangs + ponytail for female
+    const hairCap = new THREE.Mesh(new THREE.SphereGeometry(0.278, 22, 18, 0, Math.PI * 2, 0, Math.PI * 0.62), hairMat);
+    hairCap.position.set(-0.02, 0.18, 0);
+    hairCap.rotation.z = 0.24;
+    head.add(hairCap);
+    if (isFemale) {
+      const pony = new THREE.Mesh(new THREE.CapsuleGeometry(0.09, 0.36, 10, 14), hairMat);
+      pony.position.set(-0.28, 0.04, 0);
+      pony.rotation.z = -0.45;
+      head.add(pony);
+    }
+
+    // Expressive eyes & eyebrows on +X face side
+    [-0.088, 0.088].forEach((ez) => {
+      const eye = new THREE.Mesh(new THREE.SphereGeometry(0.030, 12, 12), darkMat);
+      eye.position.set(0.242, 0.16, ez);
+      head.add(eye);
+      const brow = new THREE.Mesh(new THREE.CapsuleGeometry(0.011, 0.055, 6, 8), hairMat);
+      brow.rotation.x = Math.PI / 2;
+      brow.position.set(0.246, 0.22, ez);
+      head.add(brow);
+    });
+
+    // Articulated Arms
+    function makeArm(zSide) {
+      const sh = new THREE.Group();
+      sh.position.set(0, 0.78, zSide * 0.27);
+      const upper = new THREE.Mesh(new THREE.CapsuleGeometry(0.086, 0.32, 10, 14), jacketMat);
+      upper.position.y = -0.18; upper.castShadow = true; sh.add(upper);
+      const elbow = new THREE.Group();
+      elbow.position.y = -0.38;
+      const lower = new THREE.Mesh(new THREE.CapsuleGeometry(0.076, 0.30, 10, 14), jacketMat);
+      lower.position.y = -0.16; lower.castShadow = true; elbow.add(lower);
+      const hand = new THREE.Mesh(new THREE.SphereGeometry(0.082, 12, 12), skinMat);
+      hand.position.y = -0.36; elbow.add(hand);
+      sh.add(elbow);
+      torso.add(sh);
+      return { sh, elbow, hand };
+    }
+    const armL = makeArm(1);
+    const armR = makeArm(-1);
+
+    // Articulated Legs + Rounded Sneakers
+    function makeLeg(zSide) {
+      const hip = new THREE.Group();
+      hip.position.set(0, 0.0, zSide * 0.13);
+      const thigh = new THREE.Mesh(new THREE.CapsuleGeometry(0.106, 0.42, 10, 14), pantsMat);
+      thigh.position.y = -0.25; thigh.castShadow = true; hip.add(thigh);
+      const knee = new THREE.Group();
+      knee.position.y = -0.50;
+      const calf = new THREE.Mesh(new THREE.CapsuleGeometry(0.094, 0.42, 10, 14), pantsMat);
+      calf.position.y = -0.24; calf.castShadow = true; knee.add(calf);
+      const shoe = new THREE.Mesh(new THREE.CapsuleGeometry(0.078, 0.18, 8, 12), shoeMat);
+      shoe.rotation.z = Math.PI / 2;
+      shoe.position.set(0.07, -0.49, 0); shoe.castShadow = true; knee.add(shoe);
+      hip.add(knee);
+      hips.add(hip);
+      return { hip, knee };
+    }
+    const legL = makeLeg(1);
+    const legR = makeLeg(-1);
+
+    return { root, hips, torso, head, backpack, armL, armR, legL, legR };
+  }
+
+  const protag = createArticulatedCharacter3D({
+    jacketHex: 0x2563eb, pantsHex: 0x1e293b, shoeHex: 0xf1f5f9, bagHex: 0xea580c, isFemale: false
+  });
+  scene.add(protag.root);
+
+  const companion = createArticulatedCharacter3D({
+    jacketHex: 0xeab308, pantsHex: 0x334155, shoeHex: 0xf472b6, bagHex: null, isFemale: true
+  });
+  companion.root.visible = false;
+  // Warm golden aura light carried by companion!
+  const compGlow = new THREE.PointLight(0xfde047, 4.5, 8.5, 1.5);
+  compGlow.position.set(0.4, 1.6, 0.4);
+  companion.root.add(compGlow);
+  scene.add(companion.root);
+
+  // Two defeated 0% NPCs sitting on the Halte bench
+  function createSeatedNpc(x, z, jacketHex) {
+    const npc = createArticulatedCharacter3D({ jacketHex, pantsHex: 0x334155, shoeHex: 0x94a3b8, isFemale: false });
+    npc.root.position.set(x, 0.24, z);
+    npc.hips.position.y = 0.72;
+    npc.torso.rotation.z = -0.28;
+    npc.head.rotation.z = -0.42;
+    npc.legL.hip.rotation.z = 1.45; npc.legL.knee.rotation.z = -1.45;
+    npc.legR.hip.rotation.z = 1.42; npc.legR.knee.rotation.z = -1.42;
+    npc.armL.sh.rotation.z = 0.55; npc.armL.elbow.rotation.z = 0.65;
+    npc.armR.sh.rotation.z = 0.48; npc.armR.elbow.rotation.z = 0.65;
+    scene.add(npc.root);
+    return npc;
+  }
+  const npc1 = createSeatedNpc(8.6, -4.35, 0x64748b);
+  const npc2 = createSeatedNpc(10.1, -4.35, 0x475569);
+
+  // === 3D SHOCKWAVE RING + RADIAL SPARKS + 3D RAIN STREAKS + GOLDEN FIREFLIES ===
+  const shockRingMat = new THREE.MeshBasicMaterial({ color: 0xfca5a5, transparent: true, opacity: 0, side: THREE.DoubleSide, blending: THREE.AdditiveBlending });
+  const shockRing = new THREE.Mesh(new THREE.RingGeometry(0.6, 0.85, 40), shockRingMat);
+  scene.add(shockRing);
+
+  const sparkCount = 48;
+  const sparkMesh = new THREE.InstancedMesh(
+    new THREE.SphereGeometry(0.07, 6, 6),
+    new THREE.MeshBasicMaterial({ color: 0xfb923c, blending: THREE.AdditiveBlending, transparent: true }),
+    sparkCount
+  );
+  const sparkDirs = Array.from({ length: sparkCount }, () => ({
+    vx: (rand() - 0.5) * 7.5, vy: 1.5 + rand() * 5.0, vz: (rand() - 0.5) * 4.5, s: 0.5 + rand() * 1.1
+  }));
+  scene.add(sparkMesh);
+
+  // 3D Rain streaks (InstancedMesh following camera)
+  const rainCount = 340;
+  const rainMat = new THREE.MeshBasicMaterial({ color: 0xcbd5e1, transparent: true, opacity: 0.34, depthWrite: false });
+  const rainMesh = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.008, 0.008, 0.85, 4), rainMat, rainCount);
+  const rainData = Array.from({ length: rainCount }, () => ({
+    ox: (rand() - 0.5) * 24, oy: rand() * 14, oz: -6 + rand() * 12, spd: 14 + rand() * 6
+  }));
+  scene.add(rainMesh);
+
+  // 3D Golden Sunrise Fireflies
+  const flyCount = 70;
+  const flyMat = new THREE.MeshBasicMaterial({ color: 0xfef08a, transparent: true, opacity: 0, blending: THREE.AdditiveBlending });
+  const flyMesh = new THREE.InstancedMesh(new THREE.SphereGeometry(0.055, 6, 6), flyMat, flyCount);
+  const flyData = Array.from({ length: flyCount }, () => ({
+    x: 34 + rand() * 20, y: 0.4 + rand() * 5.2, z: -4 + rand() * 7.5, phase: rand() * Math.PI * 2
+  }));
+  scene.add(flyMesh);
+
+  // Expanding 3D Raindrop Puddle Ripple Rings
+  const rippleMat = new THREE.MeshBasicMaterial({ color: 0xe2e8f0, transparent: true, opacity: 0.38, side: THREE.DoubleSide });
+  const ripples = Array.from({ length: 14 }, (_, i) => {
+    const m = new THREE.Mesh(new THREE.RingGeometry(0.08, 0.11, 24), rippleMat.clone());
+    m.rotation.x = -Math.PI / 2;
+    m.position.set(1.2 + i * 2.55, 0.025, -0.5 + (i % 3) * 0.8);
+    if (m.position.x > RAVINE_L - 0.6 && m.position.x < RAVINE_R + 0.6) m.position.x += 5.5;
+    scene.add(m);
+    return { m, phase: rand() };
+  });
+
+  const dummy = new THREE.Object3D();
+
+  // === POSE ENGINE FOR ARTICULATED 3D CHARACTERS ===
+  function applyCharacterPose(ch, { x, y, z = 0, rotY = 0, pose = 'walk', slump = 0, t = 0, walkSpeed = 1 }) {
+    ch.root.position.set(x, y, z);
+    ch.root.rotation.y = rotY;
+    const phase = t * 5.6 * walkSpeed;
+    const stride = Math.sin(phase);
+    const bob = Math.abs(Math.cos(phase)) * 0.06;
+
+    // Reset neutral
+    ch.hips.position.y = 1.05 + bob;
+    ch.torso.rotation.set(0, 0, -slump * 0.36);
+    ch.head.rotation.set(0, 0, -slump * 0.22);
+
+    if (pose === 'walk' || pose === 'tired_walk' || pose === 'walk_together') {
+      ch.legL.hip.rotation.z = stride * 0.52;
+      ch.legL.knee.rotation.z = Math.max(0, -stride) * -0.58;
+      ch.legR.hip.rotation.z = -stride * 0.52;
+      ch.legR.knee.rotation.z = Math.max(0, stride) * -0.58;
+      ch.armL.sh.rotation.z = -stride * 0.42;
+      ch.armL.elbow.rotation.z = 0.28;
+      ch.armR.sh.rotation.z = stride * 0.42;
+      ch.armR.elbow.rotation.z = 0.28;
+    } else if (pose === 'pause_look') {
+      // Stops & looks toward Halte (-Z) then shakes head!
+      ch.hips.position.y = 1.04;
+      ch.legL.hip.rotation.z = 0.08; ch.legL.knee.rotation.z = 0;
+      ch.legR.hip.rotation.z = -0.08; ch.legR.knee.rotation.z = 0;
+      ch.armL.sh.rotation.z = 0.08; ch.armL.elbow.rotation.z = 0.22;
+      ch.armR.sh.rotation.z = -0.05; ch.armR.elbow.rotation.z = 0.18;
+      ch.head.rotation.y = 0.65 + Math.sin(t * 7.5) * 0.16;
+    } else if (pose === 'kneel') {
+      ch.hips.position.y = 0.56;
+      ch.torso.rotation.z = -0.52;
+      ch.head.rotation.z = -0.35;
+      ch.legL.hip.rotation.z = 1.15; ch.legL.knee.rotation.z = -1.65;
+      ch.legR.hip.rotation.z = -0.45; ch.legR.knee.rotation.z = -1.35;
+      ch.armL.sh.rotation.z = 0.62; ch.armL.elbow.rotation.z = 0.35;
+      ch.armR.sh.rotation.z = 0.52; ch.armR.elbow.rotation.z = 0.35;
+    } else if (pose === 'balance_bridge') {
+      // Cautious balancing walk across wobbling wooden footbridge!
+      const wobble = Math.sin(t * 7.2) * 0.12;
+      ch.hips.position.y = 0.98 + bob * 0.4;
+      ch.torso.rotation.set(wobble, 0, -0.28);
+      ch.head.rotation.set(0, 0, -0.18);
+      ch.legL.hip.rotation.z = stride * 0.36; ch.legL.knee.rotation.z = Math.max(0, -stride) * -0.45;
+      ch.legR.hip.rotation.z = -stride * 0.36; ch.legR.knee.rotation.z = Math.max(0, stride) * -0.45;
+      // Arms spread out sideways for balance on narrow planks!
+      ch.armL.sh.rotation.set(0.65 + wobble, 0, 0.32); ch.armL.elbow.rotation.z = 0.25;
+      ch.armR.sh.rotation.set(-0.65 - wobble, 0, 0.28); ch.armR.elbow.rotation.z = 0.25;
+    } else if (pose === 'hang') {
+      // Desperately clinging to concrete edge with BOTH hands, legs kicking & scraping wall!
+      const kick = Math.sin(t * 6.8) * 0.26;
+      ch.hips.position.y = 1.05;
+      ch.torso.rotation.set(0, 0, 0.08);
+      ch.head.rotation.set(0, 0, 0.42);
+      ch.armL.sh.rotation.set(0, 0, 2.86); ch.armL.elbow.rotation.z = 0.22;
+      ch.armR.sh.rotation.set(0, 0, 2.86); ch.armR.elbow.rotation.z = 0.22;
+      ch.legL.hip.rotation.z = 0.18 + kick; ch.legL.knee.rotation.z = -0.45;
+      ch.legR.hip.rotation.z = 0.18 - kick; ch.legR.knee.rotation.z = -0.52;
+    } else if (pose === 'reach_up') {
+      // Left hand grips ledge while RIGHT hand reaches straight UP to clasp rescuer's hand!
+      ch.hips.position.y = 1.05;
+      ch.torso.rotation.set(0, 0, 0.12);
+      ch.head.rotation.set(0, 0, 0.48);
+      ch.armL.sh.rotation.set(0, 0, 2.82); ch.armL.elbow.rotation.z = 0.24;
+      ch.armR.sh.rotation.set(0, 0, 2.55); ch.armR.elbow.rotation.z = 0.08;
+      ch.legL.hip.rotation.z = 0.28; ch.legL.knee.rotation.z = -0.55;
+      ch.legR.hip.rotation.z = -0.10; ch.legR.knee.rotation.z = -0.42;
+    } else if (pose === 'climb_over') {
+      // Actively pulling torso up & swinging right knee onto the concrete ledge!
+      ch.hips.position.y = 0.92;
+      ch.torso.rotation.set(0, 0, -0.42);
+      ch.head.rotation.set(0, 0, 0.18);
+      ch.armL.sh.rotation.set(0, 0, 1.85); ch.armL.elbow.rotation.z = 0.65;
+      ch.armR.sh.rotation.set(0, 0, 1.65); ch.armR.elbow.rotation.z = 0.55;
+      ch.legL.hip.rotation.z = 1.25; ch.legL.knee.rotation.z = -1.42;
+      ch.legR.hip.rotation.z = -0.25; ch.legR.knee.rotation.z = -0.65;
+    } else if (pose === 'kneel_reach') {
+      // Companion kneeling at cliff edge leaning forward, reaching arm straight down into ravine!
+      ch.hips.position.y = 0.56;
+      ch.torso.rotation.set(0, 0, -0.78);
+      ch.head.rotation.set(0, 0, -0.28);
+      ch.legL.hip.rotation.z = 1.12; ch.legL.knee.rotation.z = -1.58;
+      ch.legR.hip.rotation.z = -0.55; ch.legR.knee.rotation.z = -1.35;
+      ch.armL.sh.rotation.set(0, 0, 1.22); ch.armL.elbow.rotation.z = 0.08;
+      ch.armR.sh.rotation.set(0, 0, 0.45); ch.armR.elbow.rotation.z = 0.35;
+    } else if (pose === 'pull_back') {
+      // Companion leaning BACK using real body leverage, both arms pulling him up!
+      ch.hips.position.y = 0.68;
+      ch.torso.rotation.set(0, 0, 0.24);
+      ch.head.rotation.set(0, 0, -0.18);
+      ch.legL.hip.rotation.z = 0.92; ch.legL.knee.rotation.z = -1.25;
+      ch.legR.hip.rotation.z = -0.48; ch.legR.knee.rotation.z = -1.10;
+      ch.armL.sh.rotation.set(0, 0, 1.18); ch.armL.elbow.rotation.z = 0.72;
+      ch.armR.sh.rotation.set(0, 0, 1.08); ch.armR.elbow.rotation.z = 0.68;
+    } else if (pose === 'help_stand') {
+      // Companion standing warmly offering hand & patting shoulder as protagonist stands up
+      ch.hips.position.y = 1.04;
+      ch.torso.rotation.set(0, 0, -0.18);
+      ch.head.rotation.set(0, 0, -0.10);
+      ch.legL.hip.rotation.z = 0.10; ch.legL.knee.rotation.z = 0;
+      ch.legR.hip.rotation.z = -0.10; ch.legR.knee.rotation.z = 0;
+      ch.armL.sh.rotation.set(0, 0, 0.95); ch.armL.elbow.rotation.z = 0.28;
+      ch.armR.sh.rotation.set(0, 0, 0.78); ch.armR.elbow.rotation.z = 0.35;
+    } else if (pose === 'side_walk') {
+      // Natural warm side-by-side walk (ZERO backpack poking!), gentle synchronized stride & subtle glances
+      ch.armL.sh.rotation.set(0, 0, -stride * 0.34); ch.armL.elbow.rotation.z = 0.24;
+      ch.armR.sh.rotation.set(0, 0, stride * 0.34); ch.armR.elbow.rotation.z = 0.24;
+      ch.legL.hip.rotation.z = stride * 0.46; ch.legL.knee.rotation.z = Math.max(0, -stride) * -0.48;
+      ch.legR.hip.rotation.z = -stride * 0.46; ch.legR.knee.rotation.z = Math.max(0, stride) * -0.48;
+      ch.head.rotation.y = Math.sin(t * 0.85) * 0.14;
+    }
+  }
+
+  // === HTML/CSS 3D PROJECTION HELPER ===
+  const projVec = new THREE.Vector3();
+  function projectToScreen(wx, wy, wz) {
+    projVec.set(wx, wy, wz).project(camera);
+    return {
+      x: (projVec.x * 0.5 + 0.5) * W,
+      y: (-projVec.y * 0.5 + 0.5) * H,
+      visible: projVec.z < 1.0 && projVec.z > -1.0,
+    };
+  }
+
+  const elMProtag = document.getElementById('m-protag');
+  const elMComp = document.getElementById('m-comp');
+  const elMNpc1 = document.getElementById('m-npc1');
+  const elMNpc2 = document.getElementById('m-npc2');
+  const elProj = document.getElementById('projectile-el');
+  const elFlash = document.getElementById('hit-flash');
+  const elQuoteScrim = document.getElementById('quote-scrim');
+  const elQuote = document.getElementById('closing-quote');
+
+  function updateMeterDom(el, wx, wy, wz, pct, show = true) {
+    if (!show) { el.style.display = 'none'; return; }
+    const pt = projectToScreen(wx, wy, wz);
+    if (!pt.visible || pt.x < -120 || pt.x > W + 120 || pt.y < 60 || pt.y > H) {
+      el.style.display = 'none';
+      return;
+    }
+    el.style.display = 'flex';
+    el.style.left = `${pt.x.toFixed(1)}px`;
+    el.style.top = `${pt.y.toFixed(1)}px`;
+    const p = clamp(Math.round(pct), 0, 100);
+    const pill = el.querySelector('.meter-pill');
+    const val = el.querySelector('.meter-val');
+    const fill = el.querySelector('.meter-fill');
+    val.textContent = `${p}%`;
+    fill.style.width = `${p}%`;
+    const isCrit = p > 0 && p <= 15;
+    const isHigh = p >= 50;
+    pill.className = 'meter-pill' + (isCrit ? ' critical' : '');
+    val.className = 'meter-val' + (p === 0 ? ' zero' : (isCrit ? ' critical' : (isHigh ? ' high' : '')));
+    fill.className = 'meter-fill' + (isCrit ? ' critical' : (isHigh ? ' high' : ''));
+  }
+
+  // === STORY CHOREOGRAPHY TIMELINE (46s, CRYSTAL-CLEAR CAUSE & EFFECT) ===
+  function renderFrame(t) {
+    const dawn = smooth((t - 34.5) / 8.0);
+    const rainAlpha = 1 - smooth((t - 34.0) / 5.5);
+
+    // Update sky, fog, distant hills, meadow warmth, sun, lighting smoothly
+    updateSkyCanvas(dawn);
+    scene.fog.color.setRGB(lerp(0.085, 0.94, dawn), lerp(0.125, 0.68, dawn), lerp(0.22, 0.54, dawn));
+    scene.fog.density = lerp(0.022, 0.010, dawn);
+    hillMat.color.setRGB(lerp(0.12, 0.62, dawn), lerp(0.15, 0.42, dawn), lerp(0.24, 0.49, dawn));
+    meadowMat.color.setRGB(lerp(0.15, 0.25, dawn), lerp(0.29, 0.49, dawn), lerp(0.20, 0.29, dawn));
+    hemiLight.color.setRGB(lerp(0.36, 1.0, dawn), lerp(0.46, 0.86, dawn), lerp(0.66, 0.62, dawn));
+    hemiLight.intensity = lerp(0.82, 1.48, dawn);
+    mainDirLight.color.setRGB(lerp(0.62, 1.0, dawn), lerp(0.78, 0.86, dawn), lerp(0.98, 0.60, dawn));
+    mainDirLight.intensity = lerp(1.02, 1.92, dawn);
+    rimLight.intensity = lerp(0.40, 1.45, dawn);
+    lampCones.forEach((m) => { m.opacity = 0.42 * (1 - dawn * 0.82); });
+    lampLights.forEach((l) => { l.intensity = 8.8 * (1 - dawn * 0.76); });
+    lampPools.forEach((p) => { p.opacity = 0.62 * (1 - dawn * 0.85); });
+    atmoMat.color.setRGB(lerp(0.76, 1.0, dawn), lerp(0.86, 0.95, dawn), lerp(1.0, 0.65, dawn));
+    atmoMat.opacity = lerp(0.30, 0.62, dawn);
+    const aArr = atmoGeo.attributes.position.array;
+    for (let i = 0; i < atmoCount; i++) {
+      const sd = atmoSeed[i];
+      aArr[i * 3] = sd.x + Math.sin(t * 0.75 + sd.ph) * 0.6;
+      aArr[i * 3 + 1] = sd.y + Math.cos(t * 0.9 + sd.ph) * 0.35;
+    }
+    atmoGeo.attributes.position.needsUpdate = true;
+
+    // Protagonist + Companion choreography
+    let px = 0, py = 0, pz = 0.25, pPose = 'walk', slump = 0.08, pSpeed = 1.0, pMeter = 60;
+    let cVis = false, cx = 27.5, cy = 0, cz = 0.25, cRotY = 0, cPose = 'walk', cMeter = 48;
+
+    if (t < 6.5) {
+      // Scene 1: Walking alone in night rain
+      const u = t / 6.5;
+      px = lerp(0.2, 7.6, u);
+      slump = lerp(0.06, 0.22, u);
+      pMeter = lerp(60, 48, u);
+    } else if (t < 14.0) {
+      // Scene 2: Arrives at Halte "BERHENTI AJA" -> pauses 2.5s looking at 0% NPCs -> shakes head -> keeps walking!
+      if (t < 9.0) {
+        const u = (t - 6.5) / 2.5;
+        px = lerp(7.6, 9.2, smooth(u));
+        pPose = 'walk'; pMeter = lerp(48, 44, u);
+      } else if (t < 11.6) {
+        px = 9.2;
+        pPose = 'pause_look';
+        slump = 0.26;
+        pMeter = 42;
+      } else {
+        const u = (t - 11.6) / 2.4;
+        px = lerp(9.2, 14.2, smooth(u));
+        pPose = 'walk'; slump = 0.22; pMeter = lerp(42, 38, u);
+      }
+    } else if (t < 21.0) {
+      // Scene 3: Passes "PERCUMA COBA LAGI" -> Hit by GAGAL at t = 17.0s -> kneels in puddle (12%) -> rises!
+      if (t < 17.0) {
+        const u = (t - 14.0) / 3.0;
+        px = lerp(14.2, 17.8, u);
+        pPose = 'walk'; slump = 0.35; pMeter = lerp(38, 30, u);
+      } else if (t < 19.6) {
+        const u = (t - 17.0) / 2.6;
+        px = lerp(17.8, 17.35, easeOut(Math.min(1, u * 3)));
+        pPose = 'kneel'; slump = 0.85;
+        pMeter = lerp(30, 12, easeOut(Math.min(1, u * 2.2)));
+      } else {
+        const u = (t - 19.6) / 1.4;
+        px = lerp(17.35, 20.6, smooth(u));
+        pPose = 'tired_walk'; slump = 0.62; pSpeed = 0.72; pMeter = 12;
+      }
+    } else if (t < 29.0) {
+      // Scene 4: Detailed wobbling wooden footbridge crossing -> EKSPEKTASI snaps bridge at 25.0s -> grabs cliff lip (1%) -> Companion rushes & kneels reaching hand down!
+      if (t < 25.0) {
+        const u = (t - 21.0) / 4.0;
+        px = lerp(20.6, 23.6, u);
+        // Subtle vertical bridge sag as he walks near center of the bridge
+        const midBridge = Math.sin(clamp((px - RAVINE_L) / (RAVINE_R - RAVINE_L), 0, 1) * Math.PI);
+        py = -0.12 * midBridge;
+        pPose = 'balance_bridge'; slump = 0.42; pSpeed = 0.56;
+        pMeter = lerp(12, 5, u);
+      } else {
+        const u = (t - 25.0) / 4.0;
+        // Lunges to right concrete edge & drops to hanging with recoil bounce!
+        const grabU = easeOut(Math.min(1, (t - 25.0) / 0.85));
+        px = lerp(23.6, RAVINE_R - 0.16, grabU);
+        const bounce = t > 25.5 && t < 26.4 ? Math.sin((t - 25.5) * 9.0) * 0.10 * (1 - (t - 25.5) / 0.9) : 0;
+        py = lerp(0, -1.68, grabU) + bounce;
+        pPose = t >= 28.45 ? 'reach_up' : 'hang';
+        slump = 0.85;
+        pMeter = lerp(5, 1, easeOut(Math.min(1, u * 2.2)));
+        if (t > 27.1) {
+          cVis = true;
+          const cu = clamp((t - 27.1) / 1.35, 0, 1);
+          cx = lerp(29.3, RAVINE_R + 0.58, easeOut(cu));
+          cz = 0.22;
+          cRotY = Math.PI;
+          cPose = cu > 0.78 ? 'kneel_reach' : 'walk';
+          cMeter = 48;
+        }
+      }
+    } else if (t < 38.0) {
+      // Scene 5: Multi-Beat Physical Cliff Pull-Up (Hand Clasp -> Pull Leverage -> Climb Over -> Help Stand -> Side-by-Side Walk!)
+      cVis = true;
+      if (t < 29.6) {
+        // Beat 5A: Hand clasp contact!
+        px = RAVINE_R - 0.16; py = -1.68; pz = 0.25;
+        pPose = 'reach_up'; pMeter = 1;
+        cx = RAVINE_R + 0.56; cy = 0; cz = 0.22; cRotY = Math.PI;
+        cPose = 'kneel_reach'; cMeter = 48;
+      } else if (t < 31.0) {
+        // Beat 5B: Companion leans BACK pulling with leverage as protagonist lifts to concrete edge!
+        const u = smooth((t - 29.6) / 1.4);
+        px = lerp(RAVINE_R - 0.16, RAVINE_R - 0.04, u);
+        py = lerp(-1.68, -0.45, u); pz = 0.25;
+        pPose = u < 0.45 ? 'reach_up' : 'climb_over';
+        cx = lerp(RAVINE_R + 0.56, RAVINE_R + 1.02, u); cy = 0; cz = 0.22; cRotY = Math.PI;
+        cPose = 'pull_back';
+        pMeter = lerp(1, 14, u); cMeter = lerp(48, 44, u);
+      } else if (t < 32.1) {
+        // Beat 5C: Protagonist swings knee over concrete lip onto solid ground!
+        const u = smooth((t - 31.0) / 1.1);
+        px = lerp(RAVINE_R - 0.04, RAVINE_R + 0.52, u);
+        py = lerp(-0.45, 0, u); pz = 0.25;
+        pPose = u < 0.55 ? 'climb_over' : 'kneel';
+        cx = lerp(RAVINE_R + 1.02, RAVINE_R + 1.24, u); cy = 0; cz = -0.10; cRotY = Math.PI;
+        cPose = u < 0.55 ? 'pull_back' : 'help_stand';
+        pMeter = lerp(14, 24, u); cMeter = 45;
+      } else if (t < 33.4) {
+        // Beat 5D: Companion helps him stand up & regain footing!
+        const u = smooth((t - 32.1) / 1.3);
+        px = lerp(RAVINE_R + 0.52, RAVINE_R + 0.85, u);
+        py = 0; pz = 0.28;
+        pPose = u < 0.45 ? 'kneel' : 'pause_look';
+        slump = lerp(0.55, 0.14, u);
+        cx = lerp(RAVINE_R + 1.24, RAVINE_R + 0.55, u); cy = 0; cz = -0.34;
+        cRotY = lerp(Math.PI, 0, smooth((u - 0.4) / 0.6));
+        cPose = 'help_stand';
+        pMeter = lerp(24, 34, u); cMeter = lerp(45, 48, u);
+      } else {
+        // Beat 5E: Warm Natural Side-by-Side Walk (clean spacing so BOTH faces & bodies are clearly visible!)
+        const u = (t - 33.4) / 4.6;
+        px = lerp(RAVINE_R + 0.85, 36.2, smooth(u));
+        pz = 0.34;
+        cx = px - 0.92; cz = -0.32; cRotY = 0;
+        pPose = 'side_walk';
+        cPose = 'side_walk';
+        slump = lerp(0.18, 0.04, u);
+        pMeter = lerp(34, 54, smooth(u));
+        cMeter = lerp(48, 58, smooth(u));
+      }
+    } else {
+      // Scene 6: Golden Sunrise 3D Meadow Finale (Side-by-side walking naturally through wildflowers!)
+      cVis = true;
+      const u = (t - 38.0) / 8.0;
+      px = lerp(36.2, 44.8, u);
+      pz = 0.34;
+      cx = px - 0.94; cz = -0.32; cRotY = 0;
+      pPose = 'side_walk';
+      cPose = 'side_walk';
+      slump = 0;
+      pMeter = lerp(54, 78, smooth(u));
+      cMeter = lerp(58, 76, smooth(u));
+    }
+
+    // Bridge creak wobble (21.4..25s) + dramatic plank & rope snap (t >= 25.0s) + falling wood debris!
+    const onBridge = t >= 21.4 && t < 25.0;
+    const creakWobble = onBridge ? Math.sin(t * 16) * 0.032 + 0.045 : 0;
+    const breakProg = t >= 25.0 ? easeOut((t - 25.0) / 0.55) : 0;
+    plankPivotL.rotation.z = -creakWobble - 1.12 * breakProg;
+    plankPivotR.rotation.z = creakWobble + 1.32 * breakProg;
+    plankPivotR.position.x = RAVINE_R + 0.1 - 0.58 * breakProg;
+    plankPivotR.position.y = 0.08 - 0.44 * breakProg;
+    ropePivotL.rotation.z = -creakWobble * 0.8 - 1.25 * breakProg;
+    ropePivotR.rotation.z = creakWobble * 0.8 + 1.32 * breakProg;
+
+    // Animate falling wood splinters & broken planks
+    if (t >= 22.8 && t <= 28.5) {
+      debrisMesh.visible = true;
+      for (let i = 0; i < debrisCount; i++) {
+        const d = debrisData[i];
+        const startT = d.early ? (22.8 + d.delay) : (25.0 + d.delay);
+        const dt = t - startT;
+        if (dt <= 0 || dt > 2.4) {
+          dummy.scale.setScalar(0.0001);
+        } else {
+          dummy.position.set(d.x + d.vx * dt, 0.05 + d.vy * dt - 4.9 * dt * dt, d.z);
+          dummy.rotation.set(dt * d.rotSpd, dt * d.rotSpd * 0.6, dt * d.rotSpd * 0.8);
+          dummy.scale.setScalar(d.sc);
+        }
+        dummy.updateMatrix();
+        debrisMesh.setMatrixAt(i, dummy.matrix);
+      }
+      debrisMesh.instanceMatrix.needsUpdate = true;
+    } else {
+      debrisMesh.visible = false;
+    }
+
+    // Warm golden hand-clasp contact glow pulse (t = 29.0..30.6s)!
+    if (t >= 29.0 && t <= 30.6) {
+      const gu = (t - 29.0) / 1.6;
+      const gAlpha = Math.sin(gu * Math.PI);
+      rescueGlow.visible = true;
+      rescueGlow.position.set(RAVINE_R + 0.12, 0.42, 0.45);
+      rescueGlow.lookAt(camera.position);
+      rescueGlow.scale.setScalar(0.65 + easeOut(gu) * 0.95);
+      rescueGlowMat.opacity = gAlpha * 0.88;
+    } else {
+      rescueGlow.visible = false;
+    }
+
+    // Apply character poses
+    applyCharacterPose(protag, { x: px, y: py, z: pz, rotY: 0, pose: pPose, slump, t, walkSpeed: pSpeed });
+    companion.root.visible = cVis;
+    if (cVis) {
+      applyCharacterPose(companion, { x: cx, y: cy, z: cz, rotY: cRotY, pose: cPose, slump: 0.04, t, walkSpeed: 0.98 });
+    }
+
+    // === CINEMATIC 3D CAMERA CHOREOGRAPHY (DYNAMIC PERSPECTIVE ANGLES!) ===
+    // Impacts: GAGAL (17.0s), EKSPEKTASI (25.0s), KOMENTAR (35.0s)
+    const hit1 = t >= 17.0 && t <= 18.2 ? (t - 17.0) : -1;
+    const hit2 = t >= 25.0 && t <= 26.3 ? (t - 25.0) : -1;
+    const hit3 = t >= 35.0 && t <= 36.2 ? (t - 35.0) : -1;
+    let shake = 0;
+    if (hit1 >= 0) shake = Math.max(shake, Math.exp(-hit1 * 5.0) * 0.28);
+    if (hit2 >= 0) shake = Math.max(shake, Math.exp(-hit2 * 4.2) * 0.36);
+    if (hit3 >= 0) shake = Math.max(shake, Math.exp(-hit3 * 5.8) * 0.14);
+
+    let camX = px + 0.65;
+    let camY = 2.65;
+    let camZ = 9.4;
+    let lookX = px + 0.55;
+    let lookY = 1.65;
+    let lookZ = -0.4;
+
+    if (t >= 8.0 && t < 13.0) {
+      // Subtle 3/4 orbit toward Halte so sign & seated 0% NPCs show full 3D depth!
+      const hBlend = smooth(Math.min(1, (t - 8.0) / 1.4)) * (1 - smooth((t - 11.6) / 1.4));
+      camX = lerp(px + 0.65, 9.6, hBlend);
+      camY = lerp(2.65, 2.95, hBlend);
+      camZ = lerp(9.4, 10.6, hBlend);
+      lookX = lerp(px + 0.55, 9.4, hBlend);
+      lookY = lerp(1.65, 1.95, hBlend);
+      lookZ = lerp(-0.4, -2.2, hBlend);
+    } else if (t >= 20.8 && t < 33.4) {
+      // Dramatic high-angle ravine perspective (20.8..27.5s) -> intimate medium close-up push-in during hand-clasp & pull-up rescue (27.5..32.6s)!
+      const rIn = smooth((t - 20.8) / 1.6);
+      const closeIn = smooth((t - 27.6) / 1.4) * (1 - smooth((t - 31.8) / 1.4));
+      const rOut = 1 - smooth((t - 32.0) / 1.4);
+      const rb = rIn * rOut;
+      const wideCamX = lerp(px + 0.65, (RAVINE_L + RAVINE_R) / 2 + 0.45, rb);
+      const wideCamY = lerp(2.65, 5.1, rb);
+      const wideCamZ = lerp(9.4, 11.2, rb);
+      const wideLookX = lerp(px + 0.55, RAVINE_R - 0.55, rb);
+      const wideLookY = lerp(1.65, 0.25, rb);
+      camX = lerp(wideCamX, RAVINE_R + 0.35, closeIn);
+      camY = lerp(wideCamY, 2.55, closeIn);
+      camZ = lerp(wideCamZ, 7.6, closeIn);
+      lookX = lerp(wideLookX, RAVINE_R + 0.22, closeIn);
+      lookY = lerp(wideLookY, 0.55, closeIn);
+      lookZ = lerp(-0.4, 0.1, closeIn);
+    } else if (t >= 33.4 && t < 37.8) {
+      // Warm side-by-side framing centering BOTH companion and protagonist!
+      const midX = (px + cx) * 0.5;
+      camX = midX + 0.2;
+      camY = 2.72;
+      camZ = 10.4;
+      lookX = midX + 0.2;
+      lookY = 1.72;
+      lookZ = -0.3;
+    } else if (t >= 37.8) {
+      // Wide cinematic sunrise meadow pull-back with foreground flowers!
+      const sb = smooth((t - 37.8) / 3.4);
+      const midX = (px + cx) * 0.5;
+      camX = lerp(midX + 0.2, midX + 0.15, sb);
+      camY = lerp(2.72, 3.05, sb);
+      camZ = lerp(10.4, 13.4, sb);
+      lookX = lerp(midX + 0.2, midX + 0.15, sb);
+      lookY = lerp(1.72, 2.55, sb);
+      lookZ = lerp(-0.3, -2.5, sb);
+    }
+
+    const sx = shake > 0.01 ? Math.sin(t * 72) * shake : 0;
+    const sy = shake > 0.01 ? Math.cos(t * 59) * shake * 0.7 : 0;
+    camera.position.set(camX + sx, camY + sy, camZ);
+    camera.lookAt(lookX, lookY, lookZ);
+
+    // Keep shadow frustum & sky dome centered on camera
+    mainDirLight.position.set(camX + 10, 20, 14);
+    mainDirLight.target.position.set(camX, 0, -2);
+    skyDome.position.set(camX, 24, -42);
+    sunGroup.position.set(camX + 4.8, lerp(-4.5, 9.2, easeOut(dawn)), -34);
+    sunGroup.visible = dawn > 0.02;
+
+    // Animate swaying trees & 3D meadow wildflowers
+    treeList.forEach((tr) => {
+      tr.crown.rotation.z = Math.sin(t * 1.6 + tr.phase) * 0.04;
+    });
+    flowers.forEach((fl) => {
+      fl.fg.rotation.z = Math.sin(t * 2.5 + fl.phase) * 0.14;
+    });
+
+    // Animate 3D Rain streaks
+    rainMat.opacity = 0.34 * rainAlpha;
+    rainMesh.visible = rainAlpha > 0.02;
+    if (rainMesh.visible) {
+      for (let i = 0; i < rainCount; i++) {
+        const rd = rainData[i];
+        const ry = ((rd.oy - t * rd.spd) % 14 + 14) % 14;
+        const rx = camX + rd.ox - (14 - ry) * 0.12;
+        dummy.position.set(rx, ry, rd.oz);
+        dummy.rotation.set(0, 0, -0.14);
+        dummy.scale.set(1, 1, 1);
+        dummy.updateMatrix();
+        rainMesh.setMatrixAt(i, dummy.matrix);
+      }
+      rainMesh.instanceMatrix.needsUpdate = true;
+    }
+
+    // Animate raindrop puddle ripples
+    ripples.forEach((rp) => {
+      const ph = (t * 1.1 + rp.phase) % 1;
+      rp.m.scale.setScalar(0.5 + ph * 4.2);
+      rp.m.material.opacity = (1 - ph) * 0.38 * rainAlpha;
+      rp.m.visible = rainAlpha > 0.05;
+    });
+
+    // Animate sunrise fireflies
+    flyMat.opacity = 0.85 * dawn;
+    flyMesh.visible = dawn > 0.04;
+    if (flyMesh.visible) {
+      for (let i = 0; i < flyCount; i++) {
+        const f = flyData[i];
+        dummy.position.set(
+          f.x + Math.sin(t * 1.2 + f.phase) * 0.55,
+          f.y + Math.sin(t * 1.8 + f.phase) * 0.35,
+          f.z
+        );
+        dummy.rotation.set(0, 0, 0);
+        const s = 0.65 + 0.35 * Math.sin(t * 3.8 + f.phase);
+        dummy.scale.setScalar(s);
+        dummy.updateMatrix();
+        flyMesh.setMatrixAt(i, dummy.matrix);
+      }
+      flyMesh.instanceMatrix.needsUpdate = true;
+    }
+
+    // === 3D SHOCKWAVE + SPARKS + CRISP HTML WORD PROJECTILES (READABLE FOR 1.5s!) ===
+    const activeProj =
+      (t >= 15.6 && t <= 18.2) ? { word: 'GAGAL', hitT: 17.0, tx: px + 0.3, ty: py + 1.55, gold: false } :
+      (t >= 23.6 && t <= 26.3) ? { word: 'EKSPEKTASI', hitT: 25.0, tx: px + 0.3, ty: py + 1.45, gold: false } :
+      (t >= 33.6 && t <= 36.2) ? { word: 'KOMENTAR', hitT: 35.0, tx: px + 0.3, ty: py + 1.55, gold: true } :
+      null;
+
+    if (activeProj) {
+      const dt = t - activeProj.hitT;
+      if (dt < 0.25) {
+        const pre = easeOut((dt + 1.4) / 1.52);
+        const bx = lerp(activeProj.tx + 9.5, activeProj.tx + 0.2, pre);
+        const pt = projectToScreen(bx, activeProj.ty, 0.6);
+        elProj.style.display = 'block';
+        elProj.textContent = activeProj.word;
+        elProj.className = activeProj.gold ? 'gold' : '';
+        elProj.style.left = `${pt.x.toFixed(1)}px`;
+        elProj.style.top = `${pt.y.toFixed(1)}px`;
+        elProj.style.opacity = dt < 0 ? '1' : String(clamp(1 - dt / 0.25, 0, 1));
+      } else {
+        elProj.style.display = 'none';
+      }
+
+      if (dt >= 0 && dt <= 1.15) {
+        const u = dt / 1.15;
+        shockRing.visible = true;
+        shockRing.position.set(activeProj.tx, activeProj.ty, 0.65);
+        shockRing.lookAt(camera.position);
+        shockRing.scale.setScalar(0.4 + easeOut(u) * 4.2);
+        shockRingMat.color.setHex(activeProj.gold ? 0xfde047 : 0xfca5a5);
+        shockRingMat.opacity = (1 - u) * 0.9;
+
+        sparkMesh.visible = true;
+        sparkMesh.material.color.setHex(activeProj.gold ? 0xfde047 : 0xfb7185);
+        for (let i = 0; i < sparkCount; i++) {
+          const sd = sparkDirs[i];
+          dummy.position.set(
+            activeProj.tx + sd.vx * easeOut(u) * 0.75,
+            activeProj.ty + sd.vy * u * 0.55 - 2.6 * u * u,
+            0.5 + sd.vz * easeOut(u) * 0.45
+          );
+          dummy.scale.setScalar(sd.s * (1 - u));
+          dummy.updateMatrix();
+          sparkMesh.setMatrixAt(i, dummy.matrix);
+        }
+        sparkMesh.instanceMatrix.needsUpdate = true;
+      } else {
+        shockRing.visible = false;
+        sparkMesh.visible = false;
+      }
+    } else {
+      elProj.style.display = 'none';
+      shockRing.visible = false;
+      sparkMesh.visible = false;
+    }
+
+    // Crimson screen flash on impact
+    const flash = Math.max(
+      hit1 >= 0 && hit1 < 0.35 ? (1 - hit1 / 0.35) * 0.85 : 0,
+      hit2 >= 0 && hit2 < 0.40 ? (1 - hit2 / 0.40) * 0.95 : 0
+    );
+    elFlash.style.opacity = flash.toFixed(3);
+
+    // Update projected crisp HTML/CSS diegetic meters (offset slightly in X when side-by-side so ZERO overlap!)
+    const pHeadH = (pPose === 'kneel' || pPose === 'climb_over') ? 2.18 : ((pPose === 'hang' || pPose === 'reach_up') ? 2.65 : 2.75);
+    const cHeadH = (cPose === 'kneel_reach' || cPose === 'pull_back') ? 2.20 : 2.78;
+    const sideOffset = (pPose === 'side_walk') ? 0.32 : 0;
+    updateMeterDom(elMProtag, px + sideOffset, py + pHeadH, pz, pMeter, true);
+    updateMeterDom(elMComp, cx - sideOffset, cy + cHeadH, cz, cMeter, cVis);
+    const showHalteNpcs = t >= 5.5 && t <= 14.5;
+    updateMeterDom(elMNpc1, 8.6, 2.35, -4.35, 0, showHalteNpcs);
+    updateMeterDom(elMNpc2, 10.1, 2.35, -4.35, 0, showHalteNpcs);
+
+    // Closing quote + upper-sky cinematic dark-warm scrim smooth fade-in (t >= 38.8s)
+    if (t >= 38.8) {
+      const sa = smooth((t - 38.8) / 1.4);
+      elQuoteScrim.style.opacity = sa.toFixed(3);
+    } else {
+      elQuoteScrim.style.opacity = '0';
+    }
+    if (t >= 39.2) {
+      const qa = smooth((t - 39.2) / 1.5);
+      const qy = lerp(22, 0, easeOut((t - 39.2) / 1.5));
+      elQuote.style.opacity = qa.toFixed(3);
+      elQuote.style.transform = `translateY(${qy.toFixed(1)}px)`;
+    } else {
+      elQuote.style.opacity = '0';
+    }
+
+    renderer.render(scene, camera);
+  }
+
+  window.renderAt = async (t) => {
+    renderFrame(clamp(Number(t) || 0, 0, DURATION));
+  };
+})();
+</script>
+</body>
+</html>

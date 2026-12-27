@@ -1,0 +1,52 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "${APP_PORT:-8000}:8000"
+    volumes:
+      - .:/var/www/kantor-ai
+    environment:
+      APP_ENV: local
+      QUEUE_CONNECTION: database
+    command: bash scripts/serve-web.sh
+    restart: unless-stopped
+
+  worker-chat:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    volumes:
+      - .:/var/www/kantor-ai
+    command: php artisan queue:work --queue=chat --sleep=1 --tries=1 --timeout=600 --max-time=3600
+    restart: unless-stopped
+
+  worker-default:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    volumes:
+      - .:/var/www/kantor-ai
+    deploy:
+      replicas: 2
+    command: php artisan queue:work --queue=high,default --sleep=1 --tries=1 --timeout=5400 --max-time=3600
+    restart: unless-stopped
+
+  worker-builds:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    volumes:
+      - .:/var/www/kantor-ai
+    command: php artisan queue:work --queue=builds --sleep=1 --tries=1 --timeout=3600 --max-time=3600
+    restart: unless-stopped
+
+  scheduler:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    volumes:
+      - .:/var/www/kantor-ai
+    command: php artisan schedule:work
+    restart: unless-stopped

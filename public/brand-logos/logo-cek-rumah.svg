@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <!-- Deep Editorial Navy Radial Background -->
+    <radialGradient id="bgNavy" cx="50%" cy="34%" r="70%">
+      <stop offset="0%" stop-color="#1A3B70"/>
+      <stop offset="52%" stop-color="#0F2142"/>
+      <stop offset="100%" stop-color="#070E1E"/>
+    </radialGradient>
+
+    <!-- Soft Cyan Top Glow -->
+    <radialGradient id="topGlow" cx="50%" cy="32%" r="42%">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.28"/>
+      <stop offset="65%" stop-color="#38BDF8" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Sky Cyan Roof Gradient -->
+    <linearGradient id="roofGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#BAE6FD"/>
+      <stop offset="45%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#0284C7"/>
+    </linearGradient>
+
+    <!-- House Glass Fill -->
+    <linearGradient id="houseFill" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#173464" stop-opacity="0.92"/>
+      <stop offset="100%" stop-color="#0B1830" stop-opacity="0.96"/>
+    </linearGradient>
+
+    <!-- Warm Amber Gold Checkmark Gradient -->
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FEF08A"/>
+      <stop offset="45%" stop-color="#FBBF24"/>
+      <stop offset="100%" stop-color="#EA580C"/>
+    </linearGradient>
+
+    <!-- Divider Pill Gradient -->
+    <linearGradient id="accentBar" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#FBBF24"/>
+    </linearGradient>
+
+    <!-- Subtle Blueprint Grid Pattern -->
+    <pattern id="blueprintGrid" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M 48 0 L 0 0 0 48" fill="none" stroke="#60A5FA" stroke-opacity="0.075" stroke-width="1.5"/>
+    </pattern>
+
+    <!-- Radial Mask for Blueprint Grid -->
+    <radialGradient id="gridMaskGrad" cx="50%" cy="46%" r="44%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="1"/>
+      <stop offset="72%" stop-color="#FFFFFF" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+    <mask id="gridMask">
+      <rect width="1024" height="1024" fill="url(#gridMaskGrad)"/>
+    </mask>
+
+    <!-- Soft Studio Shadows -->
+    <filter id="emblemShadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="18" stdDeviation="20" flood-color="#020617" flood-opacity="0.55"/>
+    </filter>
+    <filter id="goldGlow" x="-25%" y="-25%" width="150%" height="150%">
+      <feDropShadow dx="0" dy="8" stdDeviation="14" flood-color="#F59E0B" flood-opacity="0.42"/>
+    </filter>
+    <filter id="textShadow" x="-15%" y="-20%" width="130%" height="150%">
+      <feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#020617" flood-opacity="0.55"/>
+    </filter>
+  </defs>
+
+  <!-- Base Square Fill -->
+  <rect width="1024" height="1024" fill="url(#bgNavy)"/>
+  <!-- Subtle Blueprint Texture -->
+  <rect width="1024" height="1024" fill="url(#blueprintGrid)" mask="url(#gridMask)"/>
+  <!-- Top Ambient Studio Glow -->
+  <rect width="1024" height="1024" fill="url(#topGlow)"/>
+
+  <!-- Safe Circular Avatar Framing Rings -->
+  <circle cx="512" cy="512" r="458" fill="none" stroke="#38BDF8" stroke-opacity="0.18" stroke-width="4"/>
+  <circle cx="512" cy="512" r="438" fill="none" stroke="#FFFFFF" stroke-opacity="0.06" stroke-width="2" stroke-dasharray="10 14"/>
+
+  <!-- Central Geometric Emblem: Modern House + Verification Check -->
+  <g filter="url(#emblemShadow)">
+    <!-- Chimney accent -->
+    <rect x="614" y="256" width="52" height="102" rx="14" fill="url(#roofGrad)"/>
+
+    <!-- House Body -->
+    <path d="M 352 396 L 512 264 L 672 396 L 672 548 Q 672 586 634 586 L 390 586 Q 352 586 352 548 Z"
+          fill="url(#houseFill)" stroke="#38BDF8" stroke-opacity="0.45" stroke-width="7"/>
+
+    <!-- Subtle inner roof highlight inside house -->
+    <path d="M 382 406 L 512 298 L 642 406" fill="none" stroke="#BAE6FD" stroke-opacity="0.22" stroke-width="5" stroke-linecap="round"/>
+
+    <!-- Bold Geometric Pitched Roof Chevron -->
+    <path d="M 284 404 L 512 214 L 740 404"
+          fill="none" stroke="url(#roofGrad)" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <!-- Hero Luminous Amber Checkmark (Verification / Solved!) -->
+  <g filter="url(#goldGlow)">
+    <path d="M 426 462 L 492 528 L 642 362"
+          fill="none" stroke="url(#goldGrad)" stroke-width="42" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Specular core highlight on checkmark -->
+    <path d="M 432 458 L 492 518 L 636 358"
+          fill="none" stroke="#FEF9C3" stroke-opacity="0.45" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <!-- Crisp 4-point Inspection Spark -->
+  <path d="M 678 308 Q 682 328 702 332 Q 682 336 678 356 Q 674 336 654 332 Q 674 328 678 308 Z"
+        fill="#FEF08A"/>
+
+  <!-- Brand Wordmark (100% Inside Circular Safe Zone) -->
+  <g filter="url(#textShadow)">
+    <text x="512" y="704" text-anchor="middle"
+          font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Avenir Next', 'Helvetica Neue', Arial, sans-serif"
+          font-size="94" font-weight="900" letter-spacing="4" fill="#FFFFFF">CEK RUMAH</text>
+  </g>
+
+  <!-- Dual-Tone Accent Pill -->
+  <rect x="402" y="732" width="220" height="11" rx="5.5" fill="url(#accentBar)"/>
+
+  <!-- Clean Editorial Tagline -->
+  <text x="512" y="788" text-anchor="middle"
+        font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Avenir Next', 'Helvetica Neue', Arial, sans-serif"
+        font-size="25" font-weight="700" letter-spacing="5.5" fill="#93C5FD">SOLUSI &amp; EDUKASI RUMAH</text>
+</svg>

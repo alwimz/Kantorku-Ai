@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <radialGradient id="wBgTeal" cx="50%" cy="35%" r="68%">
+      <stop offset="0%" stop-color="#135A68"/>
+      <stop offset="60%" stop-color="#072D36"/>
+      <stop offset="100%" stop-color="#031318"/>
+    </radialGradient>
+    <linearGradient id="wMint" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#A7F3D0"/>
+      <stop offset="50%" stop-color="#34D399"/>
+      <stop offset="100%" stop-color="#059669"/>
+    </linearGradient>
+    <linearGradient id="wCoral" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#FDA4AF"/>
+      <stop offset="50%" stop-color="#FB7185"/>
+      <stop offset="100%" stop-color="#F43F5E"/>
+    </linearGradient>
+  </defs>
+  <circle cx="256" cy="256" r="246" fill="url(#wBgTeal)" stroke="#34D399" stroke-width="14"/>
+  <path d="M 256 382
+           C 256 382, 118 304, 118 220
+           C 118 168, 158 134, 204 134
+           C 230 134, 246 148, 256 166
+           C 266 148, 282 134, 308 134
+           C 354 134, 394 168, 394 220
+           C 394 304, 256 382, 256 382 Z"
+        fill="#08323B" stroke="url(#wMint)" stroke-width="18" stroke-linejoin="round"/>
+  <path d="M 88 260 L 168 260 L 196 206 L 232 322 L 270 180 L 304 286 L 330 260 L 424 260"
+        fill="none" stroke="url(#wCoral)" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="424" cy="260" r="13" fill="#FB7185"/>
+</svg>
